@@ -31,6 +31,12 @@ import 'app_state.dart';
 /// while the app was closed are removed from the tray because the
 /// in-app celebrations cover them.
 ///
+/// Timer notifications master switch (December 2026): when off,
+/// the applied plan is EMPTY, so the scheduler sweep cancels every
+/// pending milestone notification. The generic daily reminder is
+/// NOT owned here: the portrait layout drives it on the scheduler
+/// directly from the notification settings.
+///
 /// Online backup (step 5): same mirror pattern once more. Every
 /// mutation (and the construction) uploads the full snapshot to
 /// Drive, fire-and-forget: pushSnapshot never throws and queues
@@ -60,9 +66,11 @@ class TrackerController extends ValueNotifier<AppState> {
     TrackerRepository? repository,
     MilestoneScheduler? scheduler,
     TrackerBackupService? backup,
+    bool trackerNotificationsEnabled = true,
   })  : _repository = repository,
         _scheduler = scheduler,
         _backup = backup,
+        _trackerNotificationsEnabled = trackerNotificationsEnabled,
         super(initial ?? const AppState(trackers: [])) {
     // Boot: plan the loaded cards immediately, so the system knows
     // about every upcoming milestone even if the app then stays
@@ -84,6 +92,22 @@ class TrackerController extends ValueNotifier<AppState> {
   final TrackerBackupService? _backup;
 
   final MilestoneNotificationPlanner _planner = MilestoneNotificationPlanner();
+
+  /// Timer notifications master switch (notifications step):
+  /// the notification settings own the value, the layout hands
+  /// it down here so the empty-plan opt-out is applied right
+  /// away. Setting it re-applies the plan.
+  bool _trackerNotificationsEnabled;
+
+  bool get trackerNotificationsEnabled => _trackerNotificationsEnabled;
+
+  set trackerNotificationsEnabled(bool value) {
+    if (value == _trackerNotificationsEnabled) {
+      return;
+    }
+    _trackerNotificationsEnabled = value;
+    _rescheduleNotifications();
+  }
 
   int get selectedIndex => value.selectedIndex;
 
@@ -307,13 +331,21 @@ class TrackerController extends ValueNotifier<AppState> {
   }
 
   /// System notifications (milestone scheduler step): the plan is
-  /// the full desired state, reapplied on every change.
+  /// the full desired state, reapplied on every change. With the
+  /// timer notifications off the plan is EMPTY and the scheduler
+  /// sweep cancels every pending milestone notification.
   void _rescheduleNotifications() {
     final MilestoneScheduler? scheduler = _scheduler;
     if (scheduler == null) {
       return;
     }
-    unawaited(scheduler.apply(_planner.planFor(value.trackers)));
+    final MilestoneNotificationPlan plan = _trackerNotificationsEnabled
+        ? _planner.planFor(value.trackers)
+        : const MilestoneNotificationPlan(
+            toSchedule: <MilestoneNotification>[],
+            toCancel: <int>{},
+          );
+    unawaited(scheduler.apply(plan));
   }
 
   /// Online backup mirror (step 5): fire-and-forget, the service

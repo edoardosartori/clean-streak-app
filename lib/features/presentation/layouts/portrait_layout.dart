@@ -13,12 +13,14 @@ import '../../data/tracker_repository.dart';
 import '../../domain/streak_calculator.dart';
 import '../../models/tracker.dart';
 import '../state/app_state.dart';
+import '../state/notification_settings.dart';
 import '../state/tracker_controller.dart';
 import '../widgets/backup_sheet.dart';
 import '../widgets/empty_trackers.dart';
 import '../widgets/history_list_dialog.dart';
 import '../widgets/milestone_card.dart';
 import '../widgets/milestone_celebrations.dart';
+import '../widgets/notifications_sheet.dart';
 import '../widgets/streak_hero_card.dart';
 import '../widgets/top_bar.dart';
 import '../widgets/tracker_editor_dialog.dart';
@@ -36,6 +38,7 @@ class PortraitLayout extends StatefulWidget {
     this.scheduler,
     this.initialSelectedTrackerId,
     this.backup,
+    this.notificationSettings,
   });
 
   /// Theme state is owned by main.dart (same pattern as
@@ -60,6 +63,11 @@ class PortraitLayout extends StatefulWidget {
 
   /// Online backup (step 5). Null = no cloud chip in the top bar.
   final TrackerBackupService? backup;
+
+  /// Notification settings (December 2026): the master switch for
+  /// the timer notifications and the generic daily reminder.
+  /// Null = no bell chip and both stay at their defaults.
+  final NotificationSettings? notificationSettings;
 
   @override
   State<PortraitLayout> createState() => _PortraitLayoutState();
@@ -89,6 +97,8 @@ class _PortraitLayoutState extends State<PortraitLayout> {
       repository: widget.repository,
       scheduler: widget.scheduler,
       backup: widget.backup,
+      trackerNotificationsEnabled:
+          widget.notificationSettings?.timerEnabled ?? true,
     );
     celebrations = MilestoneCelebrationQueue(
       onMarkCelebrated: controller.updateTracker,
@@ -113,6 +123,13 @@ class _PortraitLayoutState extends State<PortraitLayout> {
     // The cloud chip follows the sign-in state (silent restore at
     // boot included).
     widget.backup?.addListener(_onBackupChanged);
+    // Notification settings (December 2026): every change from the
+    // notifications sheet lands here — the master switch goes to
+    // the controller (empty plan = the sweep cancels everything),
+    // the daily reminder to the scheduler. Boot re-application:
+    // a reminder missed while the app was dead is re-armed.
+    widget.notificationSettings?.addListener(_onNotificationSettingsChanged);
+    _applyDailyReminder();
     // First scan after the first frame: the home shows up, then
     // the celebrations of everything reached while away. The
     // notification permission is asked here too, once ever.
@@ -128,6 +145,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
   void dispose() {
     widget.scheduler?.onTrackerTapped = null;
     widget.backup?.removeListener(_onBackupChanged);
+    widget.notificationSettings?.removeListener(_onNotificationSettingsChanged);
     _ticker?.cancel();
     _toastTimer?.cancel();
     controller.removeListener(_syncPage);
@@ -154,6 +172,43 @@ class _PortraitLayoutState extends State<PortraitLayout> {
     if (mounted) {
       setState(() {});
     }
+  }
+
+  /// A change from the notifications sheet: re-apply the daily
+  /// reminder and the milestone master switch, then rebuild (the
+  /// bell glyph depends on the combined state).
+  void _onNotificationSettingsChanged() {
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
+    controller.trackerNotificationsEnabled =
+        widget.notificationSettings!.timerEnabled;
+    _applyDailyReminder();
+    // When something is being enabled, make sure the permission
+    // is really there: a revoke in the system settings (MIUI
+    // auto-revokes for "unused" apps) must be recoverable. The
+    // scheduler asks only when the permission is actually
+    // missing — a no-op when granted.
+    if (widget.notificationSettings!.timerEnabled ||
+        widget.notificationSettings!.dailyEnabled) {
+      unawaited(widget.scheduler?.requestPermissionIfNeeded());
+    }
+  }
+
+  /// Hands the daily reminder state to the scheduler, fire and
+  /// forget (same mirror pattern as the milestone plan).
+  void _applyDailyReminder() {
+    final MilestoneScheduler? scheduler = widget.scheduler;
+    final NotificationSettings? settings = widget.notificationSettings;
+    if (scheduler == null || settings == null) {
+      return;
+    }
+    unawaited(scheduler.applyDailyReminder(
+      enabled: settings.dailyEnabled,
+      hour: settings.dailyHour,
+      minute: settings.dailyMinute,
+    ));
   }
 
   /// Selects the card a milestone notification points at (tap
@@ -257,6 +312,22 @@ class _PortraitLayoutState extends State<PortraitLayout> {
     );
   }
 
+  /// Bell chip tap -> notifications sheet (December 2026). The
+  /// scheduler is handed over so the sheet can read the live
+  /// permission state for its check row.
+  Future<void> _openNotificationsSheet() async {
+    final NotificationSettings? settings = widget.notificationSettings;
+    final MilestoneScheduler? scheduler = widget.scheduler;
+    if (settings == null || scheduler == null) {
+      return;
+    }
+    await showNotificationsSheet(
+      context,
+      settings: settings,
+      scheduler: scheduler,
+    );
+  }
+
   /// "Backup saved" confirmation of a manual backup (approved
   /// mockup): a toast at the center of the home, auto-dismissed.
   /// December 2026 UI step: centered, bigger, with a colored
@@ -281,6 +352,9 @@ class _PortraitLayoutState extends State<PortraitLayout> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    final NotificationSettings? notificationSettings =
+        widget.notificationSettings;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: systemOverlayStyleFor(theme.brightness),
       child: Scaffold(
@@ -300,6 +374,11 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                       onToggleTheme: widget.onToggleTheme,
                       onNewTimer: () => _openEditor(isNew: true),
                       onEditTimer: (tracker) => _openEditor(isNew: false),
+                      onNotificationsTap: notificationSettings == null
+                          ? null
+                          : _openNotificationsSheet,
+                      notificationsAllOff:
+                          notificationSettings?.allOff ?? false,
                       onBackupTap:
                           widget.backup == null ? null : _openBackupSheet,
                       isBackupConnected: widget.backup?.isSignedIn ?? false,

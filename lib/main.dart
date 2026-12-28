@@ -18,6 +18,7 @@ import 'features/data/remote/remote_backup.dart';
 import 'features/data/tracker_repository.dart';
 import 'features/models/tracker.dart';
 import 'features/presentation/pages/main_page.dart';
+import 'features/presentation/state/notification_settings.dart';
 
 const String _appTitle = 'Clean Streak';
 const String _themeModePreferenceKey = 'theme_mode';
@@ -52,16 +53,25 @@ Future<void> main() async {
   // Step 4d: system milestone notifications. The plugin (timezone
   // database, local location) is initialized before the first
   // frame; if anything fails the app falls back to the noop
-  // scheduler and everything else keeps working.
+  // scheduler and everything else keeps working. The failure is
+  // LOGGED (December 2026 lesson): the release build once
+  // stripped the notification icon drawable and every release
+  // silently ran on the noop scheduler — exactly like
+  // "notifications never work", with no error anywhere.
   MilestoneScheduler scheduler;
   try {
-    scheduler = await FlutterMilestoneScheduler.create(
-      preferences: preferences,
-    );
-  } catch (_) {
+    scheduler = await FlutterMilestoneScheduler.create();
+  } catch (e) {
+    debugPrint('Milestone scheduler init failed, notifications off: $e');
     scheduler = NoopMilestoneScheduler();
   }
   final String? launchTrackerId = await scheduler.launchTrackerId();
+
+  // Notification settings (December 2026): the generic daily
+  // reminder and the timer notifications master switch, both
+  // persisted here (app-level, not per-tracker data).
+  final NotificationSettings notificationSettings =
+      await NotificationSettings.load(preferences);
 
   // Step 5: online backup (Google Drive, App Data folder). The
   // service restores a previous sign-in silently; if anything
@@ -86,6 +96,7 @@ Future<void> main() async {
       scheduler: scheduler,
       initialSelectedTrackerId: launchTrackerId,
       backup: backup,
+      notificationSettings: notificationSettings,
     ),
   );
 }
@@ -100,6 +111,7 @@ class App extends StatefulWidget {
     required this.scheduler,
     required this.initialSelectedTrackerId,
     required this.backup,
+    required this.notificationSettings,
   });
 
   final FusionTokens tokens;
@@ -116,6 +128,10 @@ class App extends StatefulWidget {
 
   /// Step 5: online backup (Google Drive, App Data folder).
   final TrackerBackupService backup;
+
+  /// Notification settings (December 2026): daily reminder + the
+  /// master switch for the timer notifications.
+  final NotificationSettings notificationSettings;
 
   @override
   State<App> createState() => _AppState();
@@ -201,7 +217,6 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: iconBrightness,
-        statusBarBrightness: _isDarkMode ? Brightness.dark : Brightness.light,
         systemNavigationBarColor: Colors.transparent,
         systemNavigationBarDividerColor: Colors.transparent,
         systemNavigationBarIconBrightness: iconBrightness,
@@ -229,6 +244,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           scheduler: widget.scheduler,
           initialSelectedTrackerId: widget.initialSelectedTrackerId,
           backup: widget.backup,
+          notificationSettings: widget.notificationSettings,
         ),
       ),
     );

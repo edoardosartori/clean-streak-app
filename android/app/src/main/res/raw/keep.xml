@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resource shrinker keep list (December 2026 lesson).
+
+     ic_notification is referenced ONLY from Dart code (a string
+     constant passed to the notifications plugin), so the release
+     resource shrinker sees no reference to it and strips it from
+     the APK. The plugin then fails to initialize with
+     PlatformException(invalid_icon) and the app silently falls
+     back to the noop scheduler: no notifications at all in every
+     release build. tools:keep makes the shrinker preserve it. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />

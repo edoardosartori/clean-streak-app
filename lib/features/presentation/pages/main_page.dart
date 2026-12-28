@@ -6,6 +6,7 @@ import '../../data/tracker_repository.dart';
 import '../../models/tracker.dart';
 import '../layouts/landscape_layout.dart';
 import '../layouts/portrait_layout.dart';
+import '../state/notification_settings.dart';
 
 /// Root page of the tracker feature. Picks the layout from the
 /// orientation, same convention as the other apps of the suite.
@@ -19,6 +20,7 @@ class MainPage extends StatelessWidget {
     this.scheduler,
     this.initialSelectedTrackerId,
     this.backup,
+    this.notificationSettings,
   });
 
   /// Theme state owned by main.dart (as in pw-generator):
@@ -43,6 +45,10 @@ class MainPage extends StatelessWidget {
   /// Step 5: online backup, handed down from main.dart.
   final TrackerBackupService? backup;
 
+  /// Notification settings (December 2026): daily reminder + the
+  /// master switch for the timer notifications.
+  final NotificationSettings? notificationSettings;
+
   @override
   Widget build(BuildContext context) {
     return MediaQuery.of(context).orientation == Orientation.landscape
@@ -55,6 +61,7 @@ class MainPage extends StatelessWidget {
             scheduler: scheduler,
             initialSelectedTrackerId: initialSelectedTrackerId,
             backup: backup,
+            notificationSettings: notificationSettings,
           );
   }
 }

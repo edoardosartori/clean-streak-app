@@ -10,9 +10,9 @@ import 'dashed_border.dart';
 import 'timer_glyph.dart';
 
 /// Top bar of the home, on TWO rows (UI step, December 2026):
-/// the first row carries only the cloud chip and the theme
-/// toggle (right-aligned), the timer tabs live on their own
-/// row below — with the whole strip width for themselves, the
+/// the first row carries the notification bell, the cloud chip and
+/// the theme toggle (right-aligned), the timer tabs live on their
+/// own row below — with the whole strip width for themselves, the
 /// "+" tab never ends up pushed out of sight behind the buttons.
 ///
 /// The tabs (tap or swipe), the "+" tab that opens the editor,
@@ -35,6 +35,8 @@ class TopBar extends StatefulWidget {
     this.onToggleTheme,
     this.onNewTimer,
     this.onEditTimer,
+    this.onNotificationsTap,
+    this.notificationsAllOff = false,
     this.onBackupTap,
     this.isBackupConnected = false,
   });
@@ -50,6 +52,14 @@ class TopBar extends StatefulWidget {
 
   /// Long-press without moving on a timer tab: edit that tracker.
   final ValueChanged<Tracker>? onEditTimer;
+
+  /// Tap on the bell chip: open the notifications sheet (December
+  /// 2026). Null = the chip is not shown.
+  final VoidCallback? onNotificationsTap;
+
+  /// True when both the daily reminder and the timer notifications
+  /// are off: the bell shows its "off" glyph.
+  final bool notificationsAllOff;
 
   /// Tap on the cloud chip: open the backup sheet (step 5).
   /// Null = the chip is not shown (no backup service wired).
@@ -254,23 +264,33 @@ class _TopBarState extends State<TopBar> {
 
     final bool showThemeToggle =
         widget.onToggleTheme != null && widget.isDarkMode != null;
+    final bool showBell = widget.onNotificationsTap != null;
+    final bool showCloud = widget.onBackupTap != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Row 1: only the cloud chip and the theme toggle.
+        // Row 1: the bell chip, the cloud chip and the theme
+        // toggle. Gaps only between chips that are actually
+        // shown.
         Row(
           children: [
             const Spacer(),
-            if (widget.onBackupTap != null) ...[
+            if (showBell) ...[
+              _NotificationsChip(
+                allOff: widget.notificationsAllOff,
+                onTap: widget.onNotificationsTap!,
+              ),
+            ],
+            if (showBell && showCloud) const SizedBox(width: 8),
+            if (showCloud) ...[
               _BackupChip(
                 connected: widget.isBackupConnected,
                 onTap: widget.onBackupTap!,
               ),
             ],
-            if (widget.onBackupTap != null && showThemeToggle) ...[
+            if ((showBell || showCloud) && showThemeToggle)
               const SizedBox(width: 8),
-            ],
             if (showThemeToggle) ...[
               _ThemeToggle(
                 isDarkMode: widget.isDarkMode!,
@@ -497,6 +517,50 @@ class _AddChip extends StatelessWidget {
             width: 40,
             height: 40,
             child: Icon(Icons.add_rounded, size: 20, color: color),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The bell chip (December 2026): opens the notifications sheet.
+/// Outline glyph, like the cloud chip. When both the daily
+/// reminder and the timer notifications are off it shows the
+/// crossed-out bell in the secondary color, so the state reads
+/// at a glance.
+class _NotificationsChip extends StatelessWidget {
+  const _NotificationsChip({required this.allOff, required this.onTap});
+
+  final bool allOff;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ext = theme.extension<FusionThemeExtension>()!;
+    final tokens = FusionTokensScope.of(context);
+    final bool isDark = theme.brightness == Brightness.dark;
+
+    final Color secondary = tokens.color(
+      isDark ? 'semantic.dark.textSecondary' : 'semantic.light.textSecondary',
+    );
+
+    return SizedBox(
+      width: 40,
+      height: 40,
+      child: Material(
+        color: ext.surfaceVariant,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Icon(
+            allOff
+                ? Icons.notifications_off_outlined
+                : Icons.notifications_outlined,
+            size: 20,
+            color: allOff ? secondary : theme.colorScheme.onSurface,
           ),
         ),
       ),
