@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/feedback/fusion_dialog.dart';
 import '../../../core/theme/fusion_theme_extension.dart';
@@ -38,7 +38,7 @@ String _twoDigits(int n) => n < 10 ? '0$n' : '$n';
 /// Two states, as in the approved mockup:
 /// - not connected: one primary "Back up to Google Drive" button
 ///   (the OAuth flow must start with the user's tap);
-/// - connected: account row, last backup data, "Back up now",
+/// - connected: account row, last backup data, "Backup now",
 ///   "Restore from Drive" (destructive confirm) and "Sign out".
 ///
 /// Sign-in never uploads by itself: on a new phone the user
@@ -152,7 +152,7 @@ class _BackupSheetDialog extends StatelessWidget {
   }
 }
 
-class _BackupSheet extends StatelessWidget {
+class _BackupSheet extends StatefulWidget {
   const _BackupSheet({
     required this.controller,
     required this.backup,
@@ -166,6 +166,41 @@ class _BackupSheet extends StatelessWidget {
   final VoidCallback onBackedUp;
   final bool isDark;
   final Color secondary;
+
+  @override
+  State<_BackupSheet> createState() => _BackupSheetState();
+}
+
+/// Stateful half of the sheet: the local [_working] flag keeps
+/// the spinner up for the whole manual action. The service never
+/// marks the upload itself busy, so before this flag a slow
+/// network made the sheet look dead between the tap and the
+/// close (user report, December 2026) — the same fix quiet-day
+/// shipped first.
+class _BackupSheetState extends State<_BackupSheet> {
+  bool _working = false;
+
+  TrackerController get controller => widget.controller;
+  TrackerBackupService get backup => widget.backup;
+  VoidCallback get onBackedUp => widget.onBackedUp;
+  bool get isDark => widget.isDark;
+  Color get secondary => widget.secondary;
+
+  /// The service busy state (sign-in) plus the local one.
+  bool get _busy => backup.isBusy || _working;
+
+  /// Runs [action] as busy time: spinner up on entry, down in
+  /// the finally even when the sheet went away mid-action.
+  Future<T?> _work<T>(Future<T> Function() action) async {
+    setState(() => _working = true);
+    try {
+      return await action();
+    } finally {
+      if (mounted) {
+        setState(() => _working = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -227,7 +262,7 @@ class _BackupSheet extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         FilledButton(
-          onPressed: backup.isBusy ? null : () => _signInAndBackup(context),
+          onPressed: _busy ? null : () => _signInAndBackup(context),
           style: FilledButton.styleFrom(
             backgroundColor: theme.colorScheme.primary,
             foregroundColor: theme.colorScheme.onPrimary,
@@ -236,7 +271,7 @@ class _BackupSheet extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
           ),
-          child: backup.isBusy
+          child: _busy
               ? const SizedBox(
                   width: 18,
                   height: 18,
@@ -351,7 +386,7 @@ class _BackupSheet extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         FilledButton(
-          onPressed: backup.isBusy ? null : () => _backupNow(context),
+          onPressed: _busy ? null : () => _backupNow(context),
           style: FilledButton.styleFrom(
             backgroundColor: theme.colorScheme.primary,
             foregroundColor: theme.colorScheme.onPrimary,
@@ -360,14 +395,14 @@ class _BackupSheet extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
           ),
-          child: backup.isBusy
+          child: _busy
               ? const SizedBox(
                   width: 18,
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Text(
-                  'Back up now',
+                  'Backup now',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -376,7 +411,7 @@ class _BackupSheet extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         OutlinedButton(
-          onPressed: backup.isBusy ? null : () => _restore(context),
+          onPressed: _busy ? null : () => _restore(context),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(48),
             side: BorderSide(color: secondary.withValues(alpha: 0.4)),
@@ -391,7 +426,7 @@ class _BackupSheet extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         TextButton(
-          onPressed: backup.isBusy ? null : _signOut,
+          onPressed: _busy ? null : _signOut,
           style: TextButton.styleFrom(
             minimumSize: const Size.fromHeight(44),
             foregroundColor: secondary,
@@ -406,6 +441,9 @@ class _BackupSheet extends StatelessWidget {
   }
 
   Future<void> _signInAndBackup(BuildContext context) async {
+    if (_busy) {
+      return;
+    }
     bool signedIn;
     try {
       signedIn = await backup.signIn();
@@ -436,6 +474,9 @@ class _BackupSheet extends StatelessWidget {
   }
 
   Future<void> _backupNow(BuildContext context) async {
+    if (_busy) {
+      return;
+    }
     final int localCount = controller.value.trackers.length;
     // Safety rail: an empty backup would silently erase a good
     // one (last write wins). Only a conscious confirm allows it.
@@ -456,7 +497,10 @@ class _BackupSheet extends StatelessWidget {
     // Manual path: the service may show the Drive consent prompt
     // when the authorization is missing or stale (the automatic
     // mirror stays silent and uses pushSnapshot instead).
-    final bool ok = await backup.backupNow(controller.value.trackers);
+    final bool ok = await _work<bool>(
+          () => backup.backupNow(controller.value.trackers),
+        ) ??
+        false;
     if (!context.mounted) {
       return;
     }
@@ -474,6 +518,9 @@ class _BackupSheet extends StatelessWidget {
   }
 
   Future<void> _restore(BuildContext context) async {
+    if (_busy) {
+      return;
+    }
     final int localCount = controller.value.trackers.length;
     final DateTime? lastAt = backup.lastBackupAt;
     final String lastLine = lastAt == null
@@ -492,7 +539,8 @@ class _BackupSheet extends StatelessWidget {
       return;
     }
     try {
-      final List<Tracker>? restored = await backup.pullSnapshot();
+      final List<Tracker>? restored =
+          await _work<List<Tracker>?>(() => backup.pullSnapshot());
       if (!context.mounted) {
         return;
       }

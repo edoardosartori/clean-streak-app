@@ -1,9 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../../core/feedback/fusion_dialog.dart';
 import '../../../core/theme/fusion_motion.dart';
 import '../../../core/theme/fusion_theme_extension.dart';
 import '../../../core/theme/fusion_tokens_scope.dart';
@@ -11,7 +10,6 @@ import '../../domain/history_stats.dart';
 import '../../domain/milestone_catalog.dart';
 import '../../domain/milestone_engine.dart';
 import '../../domain/streak_calculator.dart';
-import '../../models/streak_run.dart';
 import '../../models/tracker.dart';
 import 'history_chart.dart';
 import 'scene_painter.dart';
@@ -31,10 +29,11 @@ import 'timer_glyph.dart';
 /// the PageView disposes it and a fresh page always starts from
 /// the front.
 ///
-/// Delete step — on the back, tapping a TOOTH of the chart opens
-/// a destructive confirm and removes that one closed run
-/// (onDeleteRun); tapping the chart outside a closed run keeps
-/// the flip behavior, so the body stays the flip target too.
+/// Manage history step — the back carries a third compact button
+/// next to "Streak history": it opens the saved-steps list
+/// (onManageHistory), where each closed run can be deleted. The
+/// chart itself is pure drawing now: a tap on it just flips the
+/// card back (the body stays the flip target).
 ///
 /// The counter block sits on a frosted panel (ink at 45% plus the
 /// dialog scrim blur, both from fusion-tokens.json) so the data
@@ -47,7 +46,7 @@ class StreakHeroCard extends StatefulWidget {
     required this.tracker,
     required this.onEdit,
     required this.onReset,
-    required this.onDeleteRun,
+    required this.onManageHistory,
   });
 
   final Tracker tracker;
@@ -59,10 +58,9 @@ class StreakHeroCard extends StatefulWidget {
   /// Resets the streak (the caller asks for confirmation first).
   final VoidCallback onReset;
 
-  /// Deletes one closed run from the history (delete step). The
-  /// card asks for confirmation first (FusionDialog,
-  /// destructive); the caller routes it to the controller.
-  final void Function(StreakRun run) onDeleteRun;
+  /// Opens the saved-steps list of this timer (manage history
+  /// step): every closed run with its dates and a delete action.
+  final VoidCallback onManageHistory;
 
   @override
   State<StreakHeroCard> createState() => _StreakHeroCardState();
@@ -96,35 +94,6 @@ class _StreakHeroCardState extends State<StreakHeroCard>
       _flip.reverse();
     } else {
       _flip.forward();
-    }
-  }
-
-  /// Delete step — the chart's tap: a closed run under the finger
-  /// opens the destructive confirm; anything else keeps the flip
-  /// behavior (the body of the card stays the flip target).
-  void _onChartTap(StreakRun? run) {
-    if (run == null) {
-      _toggleFlip();
-      return;
-    }
-    _confirmDeleteRun(run);
-  }
-
-  /// The repair hatch (delete step): removing one tooth of the
-  /// sawtooth, confirmed by the destructive FusionDialog.
-  Future<void> _confirmDeleteRun(StreakRun run) async {
-    final int days = run.wholeDays;
-    final bool confirmed = await FusionDialog.confirm(
-      context,
-      title: 'Delete this step?',
-      message: '${_shortDate(run.startedAt)} - ${_shortDate(run.endedAt)} · '
-          '$days ${days == 1 ? 'day' : 'days'} of clean history.\n'
-          'This cannot be undone.',
-      confirmLabel: 'Delete',
-      isDestructive: true,
-    );
-    if (confirmed && mounted) {
-      widget.onDeleteRun(run);
     }
   }
 
@@ -474,9 +443,6 @@ class _StreakHeroCardState extends State<StreakHeroCard>
       now: now,
     );
 
-    // The closed runs, for the chart's tap map (delete step).
-    final List<StreakRun> runs = validRunsSorted(widget.tracker.history);
-
     return ColoredBox(
       // Plain Fusion card surface: the scene belongs to the front.
       color: theme.colorScheme.surface,
@@ -525,6 +491,23 @@ class _StreakHeroCardState extends State<StreakHeroCard>
               ],
             ),
             const SizedBox(height: 12),
+            Expanded(
+              child: StreakHistoryChart(series: series),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                _HistoryStat(
+                  value: '${stats.bestRunDays}',
+                  label: 'Best run',
+                ),
+                _HistoryStat(
+                  value: '${stats.resetCount}',
+                  label: 'Resets',
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
@@ -537,26 +520,12 @@ class _StreakHeroCardState extends State<StreakHeroCard>
                     ),
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: StreakHistoryChart(
-                series: series,
-                runs: runs,
-                onRunTapped: _onChartTap,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                _HistoryStat(
-                  value: '${stats.bestRunDays}',
-                  label: 'Best run',
-                ),
-                _HistoryStat(
-                  value: '${stats.resetCount}',
-                  label: 'Resets',
+                _HeaderButton(
+                  icon: Icons.list_rounded,
+                  tooltip: 'Manage history',
+                  tileColor: headerTile,
+                  iconColor: headerIcon,
+                  onTap: widget.onManageHistory,
                 ),
               ],
             ),
@@ -605,25 +574,6 @@ class _StreakHeroCardState extends State<StreakHeroCard>
   }
 
   static String _twoDigits(int n) => n.toString().padLeft(2, '0');
-
-  static const List<String> _months = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-
-  /// "Oct 5" — same shape as the chart's X labels, for the
-  /// delete confirm message.
-  static String _shortDate(DateTime at) => '${_months[at.month - 1]} ${at.day}';
 
   static String _capitalize(String s) =>
       s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';

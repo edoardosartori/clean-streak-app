@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/notifications/milestone_scheduler.dart';
 import '../../data/remote/remote_backup.dart';

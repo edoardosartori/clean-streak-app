@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/fusion_motion.dart';
 import '../../../core/theme/fusion_theme_extension.dart';
@@ -9,9 +9,14 @@ import '../state/tracker_controller.dart';
 import 'dashed_border.dart';
 import 'timer_glyph.dart';
 
-/// Top bar of the home: the timer tabs (tap or swipe), the "+"
-/// tab that opens the editor, the cloud backup chip and the
-/// theme toggle.
+/// Top bar of the home, on TWO rows (UI step, December 2026):
+/// the first row carries only the cloud chip and the theme
+/// toggle (right-aligned), the timer tabs live on their own
+/// row below — with the whole strip width for themselves, the
+/// "+" tab never ends up pushed out of sight behind the buttons.
+///
+/// The tabs (tap or swipe), the "+" tab that opens the editor,
+/// the drag reorder and the auto-scroll behavior are unchanged.
 ///
 /// Long-press on a timer tab picks it up: a floating copy of the
 /// chip follows the finger horizontally while the other chips
@@ -247,36 +252,48 @@ class _TopBarState extends State<TopBar> {
       isDark ? 'semantic.dark.textSecondary' : 'semantic.light.textSecondary',
     );
 
-    return Row(
+    final bool showThemeToggle =
+        widget.onToggleTheme != null && widget.isDarkMode != null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: SingleChildScrollView(
-            controller: _scrollController,
-            scrollDirection: Axis.horizontal,
-            child: ValueListenableBuilder<AppState>(
-              valueListenable: widget.controller,
-              builder: (context, state, _) => _buildStrip(
-                state,
-                ext: ext,
-                secondary: secondary,
+        // Row 1: only the cloud chip and the theme toggle.
+        Row(
+          children: [
+            const Spacer(),
+            if (widget.onBackupTap != null) ...[
+              _BackupChip(
+                connected: widget.isBackupConnected,
+                onTap: widget.onBackupTap!,
               ),
+            ],
+            if (widget.onBackupTap != null && showThemeToggle) ...[
+              const SizedBox(width: 8),
+            ],
+            if (showThemeToggle) ...[
+              _ThemeToggle(
+                isDarkMode: widget.isDarkMode!,
+                onTap: widget.onToggleTheme!,
+              ),
+            ],
+          ],
+        ),
+        // Row 2: the timer tabs own the full width, so the "+"
+        // tab is always reachable.
+        const SizedBox(height: 10),
+        SingleChildScrollView(
+          controller: _scrollController,
+          scrollDirection: Axis.horizontal,
+          child: ValueListenableBuilder<AppState>(
+            valueListenable: widget.controller,
+            builder: (context, state, _) => _buildStrip(
+              state,
+              ext: ext,
+              secondary: secondary,
             ),
           ),
         ),
-        if (widget.onBackupTap != null) ...[
-          const SizedBox(width: 8),
-          _BackupChip(
-            connected: widget.isBackupConnected,
-            onTap: widget.onBackupTap!,
-          ),
-        ],
-        if (widget.onToggleTheme != null && widget.isDarkMode != null) ...[
-          const SizedBox(width: 8),
-          _ThemeToggle(
-            isDarkMode: widget.isDarkMode!,
-            onTap: widget.onToggleTheme!,
-          ),
-        ],
       ],
     );
   }
@@ -521,6 +538,10 @@ class _BackupChip extends StatelessWidget {
   }
 }
 
+/// Theme toggle, outline icons, SWAPPED (December 2026): the
+/// button always shows the theme it switches TO — the sun while
+/// the dark theme is on, the moon while the light theme is on
+/// (the common convention). Outline glyphs, like the cloud chip.
 class _ThemeToggle extends StatelessWidget {
   const _ThemeToggle({required this.isDarkMode, required this.onTap});
 
@@ -542,7 +563,7 @@ class _ThemeToggle extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Icon(
-            isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+            isDarkMode ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
             size: 20,
             color: theme.colorScheme.onSurface,
           ),

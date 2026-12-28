@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/feedback/fusion_dialog.dart';
@@ -16,6 +16,7 @@ import '../state/app_state.dart';
 import '../state/tracker_controller.dart';
 import '../widgets/backup_sheet.dart';
 import '../widgets/empty_trackers.dart';
+import '../widgets/history_list_dialog.dart';
 import '../widgets/milestone_card.dart';
 import '../widgets/milestone_celebrations.dart';
 import '../widgets/streak_hero_card.dart';
@@ -230,6 +231,18 @@ class _PortraitLayoutState extends State<PortraitLayout> {
     }
   }
 
+  /// Saved-steps list of one timer (manage history step): every
+  /// closed run with a delete action. The tracker reference is
+  /// read live by the dialog, so a deleted run disappears right
+  /// away from the list.
+  Future<void> _openHistoryList(Tracker tracker) async {
+    await HistoryListDialog.show(
+      context,
+      tracker: tracker,
+      onDeleteRun: (run) => controller.deleteRun(tracker.id, run),
+    );
+  }
+
   /// Cloud chip tap -> backup sheet (step 5).
   Future<void> _openBackupSheet() async {
     final TrackerBackupService? backup = widget.backup;
@@ -245,7 +258,9 @@ class _PortraitLayoutState extends State<PortraitLayout> {
   }
 
   /// "Backup saved" confirmation of a manual backup (approved
-  /// mockup): a toast at the bottom of the home, auto-dismissed.
+  /// mockup): a toast at the center of the home, auto-dismissed.
+  /// December 2026 UI step: centered, bigger, with a colored
+  /// (success) border — the old bottom bar blended into the page.
   void _showBackupToast() {
     _toastTimer?.cancel();
     setState(() {
@@ -315,8 +330,8 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                                       tracker: tracker,
                                       onEdit: () => _openEditor(isNew: false),
                                       onReset: () => _confirmReset(tracker),
-                                      onDeleteRun: (run) =>
-                                          controller.deleteRun(tracker.id, run),
+                                      onManageHistory: () =>
+                                          _openHistoryList(tracker),
                                     ),
                                   ),
                                   const SizedBox(height: 16),
@@ -337,11 +352,13 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                 child: MilestoneCelebrationOverlay(queue: celebrations),
               ),
             if (_toastText != null)
-              Positioned(
-                left: 18,
-                right: 18,
-                bottom: 16,
-                child: _BackupToast(text: _toastText!, at: _toastAt!),
+              Positioned.fill(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: _BackupToast(text: _toastText!, at: _toastAt!),
+                  ),
+                ),
               ),
           ],
         ),
@@ -374,9 +391,12 @@ class _PortraitLayoutState extends State<PortraitLayout> {
   }
 }
 
-/// Bottom toast: FusionDialog surface recipe (surface + border in
-/// dark, soft shadow in light), success check, text and the
-/// backup date in JetBrains Mono.
+/// Centered toast (December 2026 UI step): FusionDialog surface
+/// recipe (surface + border in dark, soft shadow in light), a
+/// COLORED success border so it never blends into the page,
+/// success check, the "Backup saved" title with the backup date
+/// right below it, slightly smaller, in JetBrains Mono.
+/// Bigger than the old bottom bar: 16 px text, 22 px icon.
 class _BackupToast extends StatelessWidget {
   const _BackupToast({required this.text, required this.at});
 
@@ -395,40 +415,53 @@ class _BackupToast extends StatelessWidget {
     );
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: isDark ? Border.all(color: ext.border) : null,
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: const Color(0xFF12161B).withValues(alpha: 0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+        borderRadius: BorderRadius.circular(16),
+        // The colored frame: success green in both themes, so
+        // the confirmation reads at a glance on any page. Doubled
+        // at user request (December 2026).
+        border: Border.all(
+          color: ext.success.withValues(alpha: isDark ? 0.55 : 0.45),
+          width: 3,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF12161B).withValues(alpha: 0.10),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(Icons.check_rounded, size: 18, color: ext.success),
-          const SizedBox(width: 9),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w600,
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-          const Spacer(),
-          Text(
-            _formatToastDate(at),
-            style: TextStyle(
-              fontSize: 12,
-              fontFamily: 'JetBrains Mono',
-              color: secondary,
+          Icon(Icons.check_rounded, size: 22, color: ext.success),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _formatToastDate(at),
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontFamily: 'JetBrains Mono',
+                    color: secondary,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

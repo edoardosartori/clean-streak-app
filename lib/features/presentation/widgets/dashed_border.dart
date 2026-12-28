@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show PathMetric;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Dashed rounded-rect stroke, mockup v0.3.4 style (the "+" tab
 /// and the switched-off milestone chips). Flutter has no built-in
