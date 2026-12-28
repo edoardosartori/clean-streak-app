@@ -570,7 +570,7 @@ class _NotificationsChip extends StatelessWidget {
 
 /// The cloud chip (step 5): opens the backup sheet. Same chip
 /// style as the theme toggle; the active color (stateActive,
-/// as the selected tabs) marks the signed-in state.
+/// as the selected tabs) marks the signed-in state; when signed in the glyph is filled (cloud_rounded)
 class _BackupChip extends StatelessWidget {
   const _BackupChip({required this.connected, required this.onTap});
 
@@ -592,7 +592,7 @@ class _BackupChip extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Icon(
-            Icons.cloud_outlined,
+            connected ? Icons.cloud_rounded : Icons.cloud_outlined,
             size: 20,
             color: connected ? ext.stateActive : theme.colorScheme.onSurface,
           ),
