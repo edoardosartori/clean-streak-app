@@ -208,7 +208,7 @@ class _HistoryListViewState extends State<_HistoryListView> {
                   const SizedBox(height: 6),
                   Text(
                     runs.isEmpty
-                        ? 'Every saved step of this timer.'
+                        ? 'Every saved step of this tracker.'
                         : '${runs.length} saved '
                             '${runs.length == 1 ? 'step' : 'steps'}. '
                             'Tap the bin to delete one.',
