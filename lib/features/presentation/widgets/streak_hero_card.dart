@@ -21,15 +21,15 @@ import 'timer_glyph.dart';
 /// the tracker editor, which in edit mode also offers delete)
 /// and reset.
 ///
-/// History step — the flip: tapping the card body flips it 180
+/// The flip: tapping the card body flips it 180
 /// on the Y axis. The back is the streak history: the sawtooth
 /// line chart (computeHistorySeries) plus the aggregate
-/// stats (computeHistoryStats). The flip is EPHEMERAL by
-/// decision: the angle lives in this State, so swiping away in
+/// stats (computeHistoryStats). The flip is EPHEMERAL:
+/// the angle lives in this State, so swiping away in
 /// the PageView disposes it and a fresh page always starts from
 /// the front.
 ///
-/// Manage history step — the back carries a third compact button
+/// The back carries a third compact button
 /// next to "Streak history": it opens the saved-steps list
 /// (onManageHistory), where each closed run can be deleted. The
 /// chart itself is pure drawing now: a tap on it just flips the
@@ -58,8 +58,8 @@ class StreakHeroCard extends StatefulWidget {
   /// Resets the streak (the caller asks for confirmation first).
   final VoidCallback onReset;
 
-  /// Opens the saved-steps list of this timer (manage history
-  /// step): every closed run with its dates and a delete action.
+  /// Opens the saved-steps list of this timer:
+  /// every closed run with its dates and a delete action.
   final VoidCallback onManageHistory;
 
   @override
@@ -68,7 +68,7 @@ class StreakHeroCard extends StatefulWidget {
 
 class _StreakHeroCardState extends State<StreakHeroCard>
     with SingleTickerProviderStateMixin {
-  /// 0 = front, 1 = fully flipped. Suite motion token for the
+  /// 0 = front, 1 = fully flipped. Motion token for the
   /// duration; the rotation itself is linear (constant angular
   /// speed is what a physical flip looks like).
   late final AnimationController _flip = AnimationController(
@@ -82,7 +82,7 @@ class _StreakHeroCardState extends State<StreakHeroCard>
     super.dispose();
   }
 
-  /// Tapping the card body flips it (decision). The header
+  /// Tapping the card body flips it. The header
   /// buttons win the gesture arena over the body tap, so they
   /// keep working untouched. A tap mid-animation is ignored
   /// instead of re-targeting, so a flip always completes.
@@ -168,20 +168,20 @@ class _StreakHeroCardState extends State<StreakHeroCard>
 
     // The bar never shows 100%: near the milestone the progress
     // ROUNDS UP to "100%" seconds before it actually fires, so
-    // anything from 99% up is clamped to 99 (user rule).
+    // anything from 99% up is clamped to 99.
     final double shownProgress =
         (snapshot.current?.progress ?? 0.0).clamp(0.0, 0.99);
 
-    // Content over the image is always white (mockup decision): both
+    // Content over the image is always white: both
     // themes draw a dark scrim over the scene. Gray sub-labels use the
     // dark semantic textSecondary, which reads well on the scrim.
     final Color secondary = tokens.color('semantic.dark.textSecondary');
 
-    // Y/M/D labels: amber 400 in BOTH themes (mockup .dlab). The light
+    // Y/M/D labels: amber 400 in BOTH themes. The light
     // theme's characterSymbol (amber 700) is too dark over the scene.
     final Color ymdLabel = tokens.color('primitive.color.amber.400');
 
-    // Big digits: blue in dark, white in light (mockup).
+    // Big digits: blue in dark, white in light.
     final Color digitColor = isDark ? theme.colorScheme.primary : Colors.white;
 
     // Frosted panel behind the counter: same recipe as the Fusion
@@ -197,9 +197,8 @@ class _StreakHeroCardState extends State<StreakHeroCard>
             brightness: theme.brightness,
           ),
         ),
-        // Dark scrim over the scene. Dark values lightened in the
-        // December 2026 theme revision: the lighter dark surfaces
-        // provide the card separation now.
+        // Dark scrim over the scene: the lighter dark surfaces
+        // provide the card separation.
         Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -386,7 +385,7 @@ class _StreakHeroCardState extends State<StreakHeroCard>
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   color: ext.stateActive,
-                                  // Cyan glow in dark only (mockup).
+                                  // Cyan glow in dark only.
                                   boxShadow: isDark
                                       ? [
                                           BoxShadow(
@@ -409,9 +408,8 @@ class _StreakHeroCardState extends State<StreakHeroCard>
             ),
           ),
         ),
-        // Dark theme only (December 2026 theme revision): a 1px
-        // border lifts the hero scene off the now-lighter dark
-        // background. Light keeps the soft shadow only.
+        // Dark theme only: a 1px border lifts the hero scene off
+        // the dark background. Light keeps the soft shadow only.
         if (isDark)
           Positioned.fill(
             child: IgnorePointer(
@@ -435,7 +433,7 @@ class _StreakHeroCardState extends State<StreakHeroCard>
     final theme = Theme.of(context);
     final bool isDark = theme.brightness == Brightness.dark;
 
-    // Same header as the front (decision: identical row), but
+    // Same header as the front (identical row), but
     // the frosted-white button recipe would vanish on the light
     // surface, so the tiles go theme-aware here: frosted white
     // in dark, soft ink tile in light. Same geometry, same role.
@@ -594,8 +592,8 @@ class _StreakHeroCardState extends State<StreakHeroCard>
   static String _capitalize(String s) =>
       s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
 
-  /// Compact badge label: "1D", "14D", "1M", "1Y" — the mono
-  /// number-in-badge replaces the old droplet-for-all.
+  /// Compact badge label: "1D", "14D", "1M", "1Y" in a mono
+  /// number-in-badge.
   static String _compact(MilestoneDefinition def) {
     if (def.days > 0) return '${def.days}D';
     if (def.months % 12 == 0) return '${def.months ~/ 12}Y';
@@ -604,7 +602,7 @@ class _StreakHeroCardState extends State<StreakHeroCard>
 }
 
 /// One aggregate of the stats row: mono value on top, secondary
-/// label below (numbers are always JetBrains Mono in the suite).
+/// label below (numbers are always JetBrains Mono).
 class _HistoryStat extends StatelessWidget {
   const _HistoryStat({required this.value, required this.label});
 

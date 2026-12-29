@@ -23,7 +23,7 @@ class MilestoneCelebration {
   final DateTime reachedAt;
 }
 
-/// Queue of milestone celebrations (mockup v0.1).
+/// Queue of milestone celebrations.
 ///
 /// [scan] runs at boot (after the first frame) and on every 1 s
 /// tick: every active milestone already reached and not in the
@@ -73,7 +73,7 @@ class MilestoneCelebrationQueue extends ChangeNotifier {
     if (fresh.isEmpty) {
       return;
     }
-    // Chronological across all cards (mockup: soonest first).
+    // Chronological across all cards (soonest first).
     fresh.sort(
       (MilestoneCelebration a, MilestoneCelebration b) =>
           a.reachedAt.compareTo(b.reachedAt),
@@ -269,8 +269,8 @@ class _CelebrationSheet extends StatelessWidget {
   }
 }
 
-/// "2 days" with the number in JetBrains Mono (suite rule:
-/// numbers and data always in mono).
+/// "2 days" with the number in JetBrains Mono
+/// (numbers and data always in mono).
 class _MilestoneHeadline extends StatelessWidget {
   const _MilestoneHeadline({required this.label});
 
@@ -376,7 +376,7 @@ class _TrackerRow extends StatelessWidget {
     'Dec',
   ];
 
-  /// "Oct 18, 2026 · 20:47" — same format as the editor relapse.
+  /// Format "MMM d, yyyy · HH:mm" — same as the editor relapse.
   static String _formatDate(DateTime d) =>
       '${_months[d.month - 1]} ${d.day}, ${d.year} · '
       '${_twoDigits(d.hour)}:${_twoDigits(d.minute)}';

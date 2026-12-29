@@ -17,7 +17,7 @@ abstract interface class TrackerRepository {
   /// Removes the tracker, no-op when the id is unknown.
   Future<void> deleteTracker(String id);
 
-  /// Rewrites the tab order (drag reorder step). [orderedIds] is
+  /// Rewrites the tab order. [orderedIds] is
   /// the COMPLETE id list in the new order: when it does not match
   /// the stored ids exactly (count, unknown id, duplicate) the
   /// call is a silent no-op, so a bad list can never destroy

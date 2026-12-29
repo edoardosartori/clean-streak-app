@@ -161,7 +161,7 @@ class _NotificationsSheet extends StatelessWidget {
 
   static String _twoDigits(int n) => n < 10 ? '0$n' : '$n';
 
-  /// 24 h format, the suite's data convention.
+  /// 24 h format, the app's data convention.
   String get _dailyTimeLabel =>
       '${_twoDigits(dailyHour)}:${_twoDigits(dailyMinute)}';
 
@@ -278,11 +278,11 @@ class _NotificationsSheet extends StatelessWidget {
   }
 }
 
-/// The permission check (quiet-day diagnostics recipe): one row
+/// The permission check: one row
 /// with the LIVE OS notification permission. Refreshed when the
 /// section appears, when the app comes back to the foreground
-/// (the user may have flipped the toggle in the system settings,
-/// e.g. after a MIUI auto-revoke) and after the grant request
+/// (the user may have flipped the toggle in the system settings)
+/// and after the grant request
 /// from here. "On" needs nothing; "Off" offers the in-app request
 /// — and when the OS refuses to show its dialog anymore, the
 /// hint points to the phone settings.
@@ -375,7 +375,7 @@ class _PermissionSectionState extends State<_PermissionSection>
     return Container(
       padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
       decoration: BoxDecoration(
-        // Same separator as the quiet-day diagnostics rows.
+        // Top separator for the section.
         border: Border(
           top: BorderSide(
             color: ext.border.withValues(alpha: isDark ? 0.9 : 0.5),
@@ -547,8 +547,7 @@ class _SettingRow extends StatelessWidget {
   }
 }
 
-/// "Reminder time" row: the value is data, so JetBrains Mono,
-/// suite rule.
+/// "Reminder time" row: the value is data, so JetBrains Mono.
 class _TimeRow extends StatelessWidget {
   const _TimeRow({
     required this.label,

@@ -1,7 +1,7 @@
 import '../models/streak_run.dart';
 
-/// Aggregated history numbers shown on the back of the hero card
-/// (history step). Pure domain: no UI, no I/O, injectable clock.
+/// Aggregated history numbers shown on the back of the hero card.
+/// Pure domain: no UI, no I/O, injectable clock.
 class HistoryStats {
   const HistoryStats({
     required this.bestRunDays,

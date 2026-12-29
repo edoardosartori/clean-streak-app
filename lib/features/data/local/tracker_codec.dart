@@ -7,10 +7,9 @@ import '../../models/tracker.dart';
 /// defensive on purpose: a malformed record is skipped instead
 /// of crashing the boot; an unknown glyph name degrades to "no
 /// glyph" and an unknown scene name falls back to the default
-/// scene, instead of dropping the whole tracker. Records saved
-/// before the celebration step have no 'celebratedMilestones'
-/// key and records saved before the history step have no
-/// 'history' key: they load with an empty set / empty list. The
+/// scene, instead of dropping the whole tracker. Older records may
+/// lack the 'celebratedMilestones' and 'history' keys: they load
+/// as an empty set / empty list. The
 /// Drive backup uses the same map, so the history travels with
 /// every backup for free and old backups restore fine.
 
@@ -86,7 +85,7 @@ Tracker? trackerFromMap(Map<dynamic, dynamic> map) {
       if (celebratedId is String) celebratedId,
   };
 
-  // History (history step): every malformed entry is skipped, a
+  // History: every malformed entry is skipped, a
   // run that does not end after it starts is dropped. A record
   // without the key (or with a non-list value) loads empty.
   final List<StreakRun> history = <StreakRun>[];

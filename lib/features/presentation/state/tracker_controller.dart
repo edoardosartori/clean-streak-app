@@ -12,7 +12,7 @@ import '../../models/streak_run.dart';
 import '../../models/tracker.dart';
 import 'app_state.dart';
 
-/// Owns the app state (ValueNotifier, suite convention).
+/// Owns the app state (ValueNotifier).
 ///
 /// The 1 s UI tick lives in the layout, not here: the controller
 /// changes only when the data changes (tab selection, reset,
@@ -21,8 +21,8 @@ import 'app_state.dart';
 /// Persistence: when a [TrackerRepository] is injected,
 /// every data mutation is mirrored to it, fire-and-forget (Hive
 /// writes are readable immediately; the future only covers the
-/// disk flush). The tab selection is NOT persisted (confirmed
-/// decision: the app always restarts on the first tab).
+/// disk flush). The tab selection is NOT persisted: the app
+/// always restarts on the first tab.
 ///
 /// System notifications: same mirror pattern. Every
 /// mutation (and the construction itself) re-applies the full
@@ -31,7 +31,7 @@ import 'app_state.dart';
 /// while the app was closed are removed from the tray because the
 /// in-app celebrations cover them.
 ///
-/// Timer notifications master switch (December 2026): when off,
+/// Timer notifications master switch: when off,
 /// the applied plan is EMPTY, so the scheduler sweep cancels every
 /// pending milestone notification. The generic daily reminder is
 /// NOT owned here: the portrait layout drives it on the scheduler
@@ -45,18 +45,18 @@ import 'app_state.dart';
 ///
 /// History: the streak start moving closes and corrects
 /// the history through the pure domain helper correctedHistory
-/// (the user rules live there, tested in history_stats_test): a
+/// (tested in history_stats_test): a
 /// forward move closes the old streak into a run ending at the
 /// new start (5 days -> 3 days leaves a 2 day run); a backward
 /// move logs nothing for the old streak (the 3 days vanish) and
 /// corrects the closed runs — shortened to the boundary when they
 /// contain it, removed when they sit inside the corrected period.
 ///
-/// Delete step: deleteRun removes ONE closed run from a
+/// Delete run: deleteRun removes ONE closed run from a
 /// tracker's history — the manual repair hatch for a tooth
 /// logged by mistake.
 ///
-/// Tab order (drag reorder step): the repository keeps an explicit
+/// Tab order (drag reorder): the repository keeps an explicit
 /// order record (Hive never moves an existing key inside the
 /// box), so a reorder just rewrites that; the selection follows
 /// the selected tracker wherever it lands.
@@ -82,7 +82,7 @@ class TrackerController extends ValueNotifier<AppState> {
     _pushBackup();
   }
 
-  /// Design cap: at most 20 active timers (confirmed decision).
+  /// Design cap: at most 20 active timers.
   static const int maxTrackers = 20;
 
   final TrackerRepository? _repository;
@@ -93,7 +93,7 @@ class TrackerController extends ValueNotifier<AppState> {
 
   final MilestoneNotificationPlanner _planner = MilestoneNotificationPlanner();
 
-  /// Timer notifications master switch (notifications step):
+  /// Timer notifications master switch:
   /// the notification settings own the value, the layout hands
   /// it down here so the empty-plan opt-out is applied right
   /// away. Setting it re-applies the plan.
@@ -158,7 +158,7 @@ class TrackerController extends ValueNotifier<AppState> {
 
   /// Saves an editor edit (icon, name, scene, milestones, relapse).
   /// A relapse that moves the start forward first appends the run
-  /// the old streak is closing (history step).
+  /// the old streak is closing.
   void updateTracker(Tracker tracker) {
     final List<Tracker> trackers = List<Tracker>.of(value.trackers);
     final int i = trackers.indexWhere((Tracker t) => t.id == tracker.id);
@@ -234,7 +234,7 @@ class TrackerController extends ValueNotifier<AppState> {
     _pushBackup();
   }
 
-  /// Removes one closed run from the history (delete step): the
+  /// Removes one closed run from the history: the
   /// manual repair hatch for a tooth logged by mistake. The UI
   /// confirms with FusionDialog (destructive) before calling; the
   /// run is matched by its start AND end, so an index can never
@@ -271,7 +271,7 @@ class TrackerController extends ValueNotifier<AppState> {
   /// also when the local copy was newer). The restored trackers
   /// bring their own history with them: nothing is closed here.
   /// The tab order of the restored list is enforced on the box
-  /// too (drag reorder step): a plain save never moves an
+  /// too: a plain save never moves an
   /// existing record in place.
   void replaceAll(List<Tracker> trackers) {
     final Set<String> removedIds = <String>{
@@ -298,8 +298,8 @@ class TrackerController extends ValueNotifier<AppState> {
     _pushBackup();
   }
 
-  /// History (history step): fully delegated to the pure domain
-  /// helper correctedHistory — the two user rules (forward close,
+  /// History: fully delegated to the pure domain
+  /// helper correctedHistory — the two rules (forward close,
   /// backward vanish) plus the correction of the closed runs.
   List<StreakRun> _closedHistory(Tracker previous, DateTime newStartAt) {
     return correctedHistory(
@@ -309,7 +309,7 @@ class TrackerController extends ValueNotifier<AppState> {
     );
   }
 
-  /// Celebration state maintenance (celebration step):
+  /// Celebration state maintenance:
   /// "celebrated" = the active milestones already passed at the
   /// current start. Recomputed on every save because every mutation
   /// changes it:
@@ -329,7 +329,7 @@ class TrackerController extends ValueNotifier<AppState> {
     return tracker.copyWith(celebratedMilestones: passed);
   }
 
-  /// System notifications (milestone scheduler step): the plan is
+  /// System notifications: the plan is
   /// the full desired state, reapplied on every change. With the
   /// timer notifications off the plan is EMPTY and the scheduler
   /// sweep cancels every pending milestone notification.

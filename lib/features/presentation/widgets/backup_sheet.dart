@@ -25,7 +25,7 @@ const List<String> _months = <String>[
   'Dec',
 ];
 
-/// "Oct 28, 2026 · 14:32" — the editor / celebration format.
+/// Format "MMM d, yyyy · HH:mm" — same as the editor / celebrations.
 String _formatBackupDate(DateTime d) =>
     '${_months[d.month - 1]} ${d.day}, ${d.year} · '
     '${_twoDigits(d.hour)}:${_twoDigits(d.minute)}';
@@ -35,7 +35,7 @@ String _twoDigits(int n) => n < 10 ? '0$n' : '$n';
 /// Backup sheet: Google Drive backup state and actions,
 /// opened from the cloud chip in the top bar.
 ///
-/// Two states, as in the approved mockup:
+/// Two states:
 /// - not connected: one primary "Back up to Google Drive" button
 ///   (the OAuth flow must start with the user's tap);
 /// - connected: account row, last backup data, "Backup now",
@@ -709,8 +709,8 @@ class _ErrorDialog extends StatelessWidget {
   }
 }
 
-/// The full technical details of a failure: selectable mono text
-/// (suite rule for data), scrollable when long.
+/// The full technical details of a failure: selectable mono text,
+/// scrollable when long.
 class _ErrorDetailsDialog extends StatelessWidget {
   const _ErrorDetailsDialog({required this.details});
 
@@ -825,7 +825,7 @@ class _ErrorDetailsDialog extends StatelessWidget {
 }
 
 /// "Last backup" / "Stored timers" row: values that are data
-/// (dates, counts) render in JetBrains Mono, suite rule.
+/// (dates, counts) render in JetBrains Mono.
 class _InfoLine extends StatelessWidget {
   const _InfoLine({
     required this.label,

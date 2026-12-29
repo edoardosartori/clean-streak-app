@@ -6,13 +6,13 @@ import '../../../core/theme/fusion_theme_extension.dart';
 import '../../../core/theme/fusion_tokens_scope.dart';
 import '../../domain/history_stats.dart';
 
-/// Line chart of the streak history (history step): the sawtooth
+/// Line chart of the streak history: the sawtooth
 /// day by day — every streak climbs from zero, drops to zero where
 /// it closed and climbs again, and the live streak climbs to now.
 ///
 /// Pure drawing: the series comes from computeHistorySeries, the
 /// palette from the Fusion tokens. The chart line is the ONE
-/// active element of the screen (suite rule): stateActive line,
+/// active element of the screen: stateActive line,
 /// stateActiveTint fill, glow in dark only.
 ///
 /// The chart is NOT a tap target: deleting a saved step lives in

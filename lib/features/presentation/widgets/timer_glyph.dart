@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/tracker.dart';
 
-/// Line-art timer glyph, traced 1:1 from the suite mockups:
-/// 108 viewport, stroke 7, round caps and joins, filled dots
-/// where the mockup has them. The color comes from the caller —
-/// the context decides (gray inactive, cyan active, blue picker).
+/// Line-art timer glyph: 108 viewport, stroke 7, round caps and
+/// joins, filled dots where needed. The color comes from the
+/// caller — the context decides (gray inactive, cyan active,
+/// blue picker).
 class TimerGlyph extends StatelessWidget {
   const TimerGlyph({
     super.key,

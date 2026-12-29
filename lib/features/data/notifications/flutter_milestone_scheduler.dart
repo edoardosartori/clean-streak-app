@@ -19,7 +19,7 @@ import 'milestone_scheduler.dart';
 /// marking save re-applies the plan, which cancels the fired
 /// notification within the same second.
 ///
-/// The generic daily reminder (December 2026) lives on its own
+/// The generic daily reminder lives on its own
 /// fixed id and its own channel: [apply] skips that id in its
 /// sweep, so the milestone plans never eat the reminder, and
 /// [applyDailyReminder] never touches the milestone ids.
@@ -169,11 +169,9 @@ class FlutterMilestoneScheduler implements MilestoneScheduler {
 
   @override
   Future<void> requestPermissionIfNeeded() async {
-    // The ACTUAL permission state, not a stored one-shot flag
-    // (December 2026 lesson): MIUI revokes the notification
-    // permission of "unused" apps, and the old flag could never
-    // see a revoke, so the app never asked again and every
-    // notification silently vanished. The OS shows its dialog at
+    // The ACTUAL permission state, not a stored one-shot flag:
+    // the OS can revoke the permission at any time and a stored
+    // flag would never see the revoke. The OS shows its dialog at
     // most once on its own; asking when already granted is a
     // silent no-op, so this is safe at every boot and on every
     // settings change.

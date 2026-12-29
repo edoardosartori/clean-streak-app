@@ -118,7 +118,7 @@ class MilestoneEngine {
   }
 
   /// Every active milestone whose target has passed, chronological:
-  /// the celebration step diffs this list against the celebrated
+  /// the celebration UI diffs this list against the celebrated
   /// set of the card to find what to celebrate. Stops at the first
   /// future milestone (the catalog is chronological).
   List<MilestoneReached> reached({

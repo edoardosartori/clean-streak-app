@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'portrait_layout.dart';
 
-/// Still a stub: the dedicated landscape layout arrives with the UI
-/// refinement pass (same pattern as the other apps of the suite).
+/// Still a stub: landscape currently reuses the portrait layout.
 class LandscapeLayout extends StatelessWidget {
   const LandscapeLayout({super.key, this.isDarkMode, this.onToggleTheme});
 

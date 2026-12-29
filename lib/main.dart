@@ -23,10 +23,8 @@ import 'features/presentation/state/notification_settings.dart';
 const String _appTitle = 'Clean Streak';
 const String _themeModePreferenceKey = 'theme_mode';
 
-/// Google Sign-In server client: the Web OAuth client created in
-/// the Google Cloud Console (the Android client with package name
-/// and SHA-1 lives on the Console side only). Replace the value
-/// with that Client ID.
+/// Google Sign-In server client ID: the Web OAuth client of this
+/// project. Replace the value with that Client ID.
 const String _googleServerClientId =
     '1081439990205-hecliltplt94bu6r89vh4556o6hsp73n.apps.googleusercontent.com';
 

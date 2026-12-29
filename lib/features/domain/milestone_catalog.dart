@@ -6,7 +6,7 @@ import 'calendar_math.dart';
 /// fixed durations): the target date is computed from the streak start.
 ///
 /// [canDisable] is false ONLY for the recurring half-year milestones
-/// (1.5 years and beyond): those are always on, by design decision.
+/// (1.5 years and beyond): those are always on.
 class MilestoneDefinition {
   const MilestoneDefinition({
     required this.id,

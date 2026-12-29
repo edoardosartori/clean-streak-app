@@ -2,8 +2,8 @@ import 'calendar_math.dart';
 
 /// Elapsed time of a streak: calendar Y/M/D + leftover h/m/s.
 ///
-/// The h/m/s part is the remainder toward the next full day, exactly like
-/// the Sober Time counter. All values are whole numbers >= 0.
+/// The h/m/s part is the remainder toward the next full day.
+/// All values are whole numbers >= 0.
 class StreakBreakdown {
   const StreakBreakdown({
     required this.years,
@@ -66,7 +66,7 @@ class StreakCalculator {
   }
 
   /// Whole calendar months between [start] and [end], with overshoot
-  /// correction so Jan 31 -> Mar 1 counts as 1 month (Feb 28), not 2.
+  /// correction so a month-end start does not count an extra month.
   int _wholeMonths(DateTime start, DateTime end) {
     int months = (end.year - start.year) * 12 + (end.month - start.month);
     if (months > 0 && addMonths(start, months).isAfter(end)) {

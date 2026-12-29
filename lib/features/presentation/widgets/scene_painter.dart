@@ -98,7 +98,7 @@ class SceneColors {
 
 /// Paints the hero card scenes, dark and light variants.
 ///
-/// Same geometry as the v0.3.4 mockups in a 294x340 design space,
+/// Geometry authored in a 294x340 design space,
 /// stretched onto the available size (the hero card uses the same
 /// aspect). All colors arrive resolved from the tokens via
 /// [SceneColors]; the 1s tick never repaints this layer because
@@ -309,7 +309,7 @@ class ScenePainter extends CustomPainter {
     }
 
     // Sky: the scene token palette over the whole card, three
-    // stops like the mockups (device space).
+    // gradient stops in device space.
     final Rect sky = Offset.zero & size;
     canvas.drawRect(
       sky,

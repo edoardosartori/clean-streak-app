@@ -134,7 +134,7 @@ void main() {
   });
 
   group('correctedHistory', () {
-    // The user's examples (today = Oct 30, 2026).
+    // oct30 stands in for "today" in these cases.
     final DateTime oct5 = DateTime(2026, 10, 5);
     final DateTime oct8 = DateTime(2026, 10, 8);
     final DateTime oct10 = DateTime(2026, 10, 10);
@@ -188,8 +188,8 @@ void main() {
     });
 
     test('rule 2 on a closed run: a run inside the correction goes', () {
-      // The run [Oct 27 -> today] sits entirely inside the
-      // corrected streak [Oct 25 -> now]: not credible, gone.
+      // The run [oct27 -> oct30] sits entirely inside the
+      // corrected streak [oct25 -> now]: not credible, gone.
       final List<StreakRun> history = correctedHistory(
         history: <StreakRun>[
           StreakRun(startedAt: oct27, endedAt: oct30),

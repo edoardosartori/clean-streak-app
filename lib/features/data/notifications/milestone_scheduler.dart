@@ -1,7 +1,6 @@
 import '../../domain/milestone_notification_planner.dart';
 
-/// System milestone notifications and the generic daily
-/// reminder (December 2026 notifications step).
+/// System milestone notifications and the generic daily reminder.
 ///
 /// The controller mirrors every data mutation to the scheduler
 /// fire-and-forget, exactly like the repository. The plan is
@@ -30,15 +29,14 @@ abstract class MilestoneScheduler {
   });
 
   /// Asks for POST_NOTIFICATIONS only when the OS reports it as
-  /// actually missing (December 2026 lesson: MIUI revokes the
-  /// notification permission of "unused" apps, and a stored
-  /// one-shot flag can never see a revoke). Asking when already
-  /// granted is a silent no-op, so this is safe at every boot and
-  /// on every toggle.
+  /// actually missing: the permission can be revoked at any time
+  /// and a stored one-shot flag would never see the revoke. Asking
+  /// when already granted is a silent no-op, so this is safe at
+  /// every boot and on every toggle.
   Future<void> requestPermissionIfNeeded();
 
   /// The live OS notification permission, for the check row in
-  /// the notifications sheet (December 2026): true when the app
+  /// the notifications sheet: true when the app
   /// is allowed to show notifications. Read fresh on every call,
   /// never a cached flag, so a revoke in the system settings is
   /// always visible.

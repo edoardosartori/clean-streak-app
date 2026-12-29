@@ -6,12 +6,11 @@ import '../../../core/theme/fusion_tokens_scope.dart';
 /// Fusion switch (component.switch + semantic.switch tokens):
 /// 48x28 pill track, 24 knob, blue when on.
 ///
-/// The component.switch dimensions are raw tokens (hardcoded
-/// per suite practice); the switch colors come from the semantic
-/// tokens via FusionTokens.
+/// The component.switch dimensions are raw tokens (hardcoded);
+/// the switch colors come from the semantic tokens via FusionTokens.
 ///
-/// The tap area is 48x44: the suite rule forbids targets under
-/// 44 dp, so the switch pads vertically without changing size.
+/// The tap area is 48x44: targets must be at least 44 dp, so the
+/// switch pads vertically without changing size.
 class FusionSwitch extends StatelessWidget {
   const FusionSwitch({super.key, required this.value, this.onChanged});
 

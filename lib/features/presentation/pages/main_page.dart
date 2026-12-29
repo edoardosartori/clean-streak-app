@@ -9,7 +9,7 @@ import '../layouts/portrait_layout.dart';
 import '../state/notification_settings.dart';
 
 /// Root page of the tracker feature. Picks the layout from the
-/// orientation, same convention as the other apps of the suite.
+/// orientation.
 class MainPage extends StatelessWidget {
   const MainPage({
     super.key,
@@ -23,7 +23,7 @@ class MainPage extends StatelessWidget {
     this.notificationSettings,
   });
 
-  /// Theme state owned by main.dart (as in pw-generator):
+  /// Theme state owned by main.dart:
   /// pass both to show the theme toggle in the top bar.
   final bool? isDarkMode;
   final VoidCallback? onToggleTheme;
@@ -47,7 +47,6 @@ class MainPage extends StatelessWidget {
 
   /// Notification settings: the generic daily
   /// reminder and the timer notifications master switch.
-  /// master switch for the timer notifications.
   final NotificationSettings? notificationSettings;
 
   @override

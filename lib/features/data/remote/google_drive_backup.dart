@@ -13,7 +13,7 @@ import 'remote_backup.dart';
 /// purge the local token cache when Drive rejects it).
 typedef _TokenHeaders = ({Map<String, String> headers, String token});
 
-/// Google Drive implementation of the backup service (step 5).
+/// Google Drive implementation of the backup service.
 ///
 /// - Storage: the hidden App Data folder of the user's Drive
 ///   (scope `drive.appdata`): invisible in the Drive UI, private
@@ -24,17 +24,15 @@ typedef _TokenHeaders = ({Map<String, String> headers, String token});
 ///   time (last write wins, no sync). The tracker records reuse
 ///   the Hive codec, so `celebratedMilestones` and
 ///   `disabledMilestones` travel along for free.
-/// - Transport: the plain Drive REST v3 endpoints via `http`
-///   (the old Drive SDK for Android is deprecated).
+/// - Transport: the Drive REST v3 endpoints via `http`.
 /// - Authorization: silent first ([pushSnapshot] must never show
 ///   UI). The manual paths ([backupNow], [pullSnapshot]) fall
 ///   back to the interactive consent when the Drive scope was
 ///   never granted; when Drive answers 401/403 they purge the
 ///   local token cache and re-authorize, and if the fresh token
 ///   still lacks the scope they escalate to a full disconnect +
-///   reconnect: a grant cached by Google Play services can
-///   predate the scope being added to the project, and only a
-///   revocation forces the consent screen that fixes it.
+///   reconnect: only a revocation forces a fresh consent screen
+///   that issues a token with the right scopes.
 ///
 /// Uploads are serialized through a future chain: the controller
 /// mirrors every mutation fire-and-forget and only the last
@@ -42,9 +40,7 @@ typedef _TokenHeaders = ({Map<String, String> headers, String token});
 class GoogleDriveTrackerBackupService extends TrackerBackupService {
   GoogleDriveTrackerBackupService._(this._preferences);
 
-  /// The App Data scope is not a sensitive one: no Google
-  /// verification needed, and the consent screen can stay in
-  /// production (no 7-day token expiry like in testing).
+  /// The App Data scope is classified as non-sensitive.
   static const String _scope = 'https://www.googleapis.com/auth/drive.appdata';
 
   static const String _fileName = 'backup.json';
@@ -106,10 +102,9 @@ class GoogleDriveTrackerBackupService extends TrackerBackupService {
     _signIn = signIn;
     signIn.authenticationEvents.listen(_onAuthenticationEvent);
     // The silent restore does NOT run here: with more than one
-    // Google account on the phone the Credential Manager shows
-    // its account picker, and the app must never pop one unasked
-    // at startup. The backup sheet triggers it on open instead
-    // (see restoreSessionSilently).
+    // account on the device the system account picker would pop
+    // unasked at startup. The backup sheet triggers it on open
+    // instead (see restoreSessionSilently).
   }
 
   @override
@@ -173,8 +168,8 @@ class GoogleDriveTrackerBackupService extends TrackerBackupService {
       final GoogleSignInAccount account =
           _account ?? await signIn.authenticate();
       // Warm up the Drive App Data consent: interactive the
-      // first time, then cached by the plugin (Credential
-      // Manager on Android). A stale cached token is not a
+      // first time, then cached by the plugin. A stale cached
+      // token is not a
       // problem here: the upload paths purge and re-authorize
       // it when Drive rejects it.
       await account.authorizationClient.authorizeScopes(
@@ -317,7 +312,7 @@ class GoogleDriveTrackerBackupService extends TrackerBackupService {
     }
   }
 
-  /// The plugin-documented cure for a token that Drive rejects
+  /// Cure for a token that Drive rejects
   /// (401/403): purge it from the local authorization caches,
   /// then re-authorize interactively so the consent can appear.
   Future<_TokenHeaders?> _refreshedAuthorization(String staleToken) async {
@@ -338,10 +333,9 @@ class GoogleDriveTrackerBackupService extends TrackerBackupService {
 
   /// Escalation of last resort for the manual paths, when even
   /// a purged + re-authorized token still lacks the scope: the
-  /// grant itself is stale on Google's side (e.g. the consent
-  /// predates the scope being added to the project), and only
-  /// revoking every grant forces the fresh consent screen that
-  /// produces a token with the right scopes.
+  /// grant itself may be stale, and only revoking every grant
+  /// forces a fresh consent screen that issues a token with the
+  /// right scopes.
   Future<_TokenHeaders?> _fullReset() async {
     final GoogleSignIn? signIn = _signIn;
     if (signIn == null) {
@@ -420,8 +414,8 @@ class GoogleDriveTrackerBackupService extends TrackerBackupService {
             if (retryError.statusCode == 401 ||
                 retryError.statusCode == 403) {
               // Last resort: revoke every grant and reconnect, so
-              // the consent screen appears again from scratch and
-              // the new token cannot come from the poisoned one.
+              // a fresh consent issues a token with the right
+              // scopes.
               final _TokenHeaders? reset = await _fullReset();
               if (reset != null) {
                 try {

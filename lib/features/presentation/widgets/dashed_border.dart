@@ -3,7 +3,7 @@ import 'dart:ui' show PathMetric;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Dashed rounded-rect stroke, mockup v0.3.4 style (the "+" tab
+/// Dashed rounded-rect stroke (the "+" tab
 /// and the switched-off milestone chips). Flutter has no built-in
 /// dashed borders, so this walks the rounded-rect path with
 /// PathMetrics and draws alternating dashes.

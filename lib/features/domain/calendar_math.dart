@@ -1,8 +1,8 @@
 /// Calendar arithmetic shared by the domain layer.
 ///
 /// Semantics: "1 month" means the same day-of-month of the
-/// next month, clamped when the target month is shorter
-/// (Jan 31 + 1 month = Feb 28/29).
+/// next month, clamped to the target month's last day when the
+/// target month is shorter.
 library;
 
 /// Returns [date] shifted forward by [months], clamping the day.

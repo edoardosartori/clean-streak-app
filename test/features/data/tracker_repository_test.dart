@@ -104,7 +104,7 @@ void main() {
     expect(loaded.map((Tracker t) => t.id), ['good']);
   });
 
-  group('reorderTrackers (drag reorder step)', () {
+  group('reorderTrackers (drag reorder)', () {
     test('a new order survives a full restart', () async {
       final HiveTrackerRepository repository = await openRepository();
       await repository.saveTracker(tracker('a', name: 'Alcohol'));
@@ -207,9 +207,9 @@ void main() {
     expect(decoded.celebratedMilestones, isEmpty);
   });
 
-  test('codec reads records saved before the celebration step', () {
+  test('codec reads old records without the celebratedMilestones key', () {
     // Old records have no 'celebratedMilestones' key: they load
-    // with an empty set (silent migration).
+    // with an empty set.
     final Tracker? decoded = trackerFromMap(<String, dynamic>{
       'id': 't3',
       'scene': 'peaks',

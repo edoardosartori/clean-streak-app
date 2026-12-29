@@ -31,11 +31,11 @@ final class TrackerEditorDeleted extends TrackerEditorResult {
 ///
 /// Same visual recipe as FusionDialog (blurred scrim + surface
 /// card, border in dark, soft shadow in light) with a custom
-/// body. Since the December 2026 UI step every block — icon,
+/// body. Every block — icon,
 /// name, card image, milestones, relapse on — sits in its own
-/// section card (the Quiet Day block editor recipe: card surface,
-/// radius 16, padding 16, border dark / shadow light), so the
-/// groups read as clearly separated instead of one long column.
+/// section card (card surface, radius 16, padding 16, border in
+/// dark / shadow in light), so the groups read as clearly
+/// separated instead of one long column.
 class TrackerEditorDialog {
   TrackerEditorDialog._();
 
@@ -216,7 +216,7 @@ class _EditorViewState extends State<_EditorView> {
     // pickers, milestone chips, date pickers), so it is
     // intentionally WIDER than the shared FusionDialog sizes
     // (component.dialog.maxWidth*): the section cards need the
-    // horizontal room (user request, December 2026).
+    // horizontal room.
     final double maxWidth = isCompact ? 360.0 : 520.0;
 
     return BackdropFilter(
@@ -477,7 +477,7 @@ class _EditorViewState extends State<_EditorView> {
   }
 }
 
-/// One grouped section of the editor (the Quiet Day recipe): the
+/// One grouped section of the editor: the
 /// card recipe (surface, radius 16, padding 16, border dark /
 /// shadow light) layered on the dialog surface, so every block
 /// reads as its own group.
@@ -516,7 +516,7 @@ class _SectionCard extends StatelessWidget {
   }
 }
 
-/// Suite section label: 11 px, w500, uppercase, spaced. It sits
+/// Section label: 11 px, w500, uppercase, spaced. It sits
 /// inside a section card, so it only pads below the text.
 class _SectionLabel extends StatelessWidget {
   const _SectionLabel(this.text);
@@ -572,7 +572,7 @@ class _IconTile extends StatelessWidget {
 
     // No placeholder box around the unchosen icons: they are just
     // the gray glyph on the card surface. Only the selection
-    // gets the cyan tint (mockup v0.3.4 "pick.sel").
+    // gets the cyan tint.
     return Material(
       color: selected ? ext.stateActiveTint : Colors.transparent,
       borderRadius: BorderRadius.circular(12),
@@ -595,7 +595,7 @@ class _IconTile extends StatelessWidget {
   }
 }
 
-/// The "no icon" option of the picker: dashed tile (suite "off"
+/// The "no icon" option of the picker: dashed tile ("off"
 /// style, like the "+" tab) unless selected, then it takes the
 /// same cyan tint as a regular selected icon.
 class _NoIconTile extends StatelessWidget {
@@ -709,7 +709,7 @@ class _MilestoneChip extends StatelessWidget {
     );
 
     if (off) {
-      // Switched off: transparent with a dashed border (mockup).
+      // Switched off: transparent with a dashed border.
       return CustomPaint(
         foregroundPainter: DashedRoundedRectPainter(color: ext.border),
         child: Material(
@@ -764,7 +764,7 @@ class _LockedChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    // The recurring half-year series: always on, blue tint (mockup).
+    // The recurring half-year series: always on, blue tint.
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(

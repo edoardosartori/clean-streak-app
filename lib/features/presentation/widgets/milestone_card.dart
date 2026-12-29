@@ -116,8 +116,8 @@ class MilestoneCard extends StatelessWidget {
     );
   }
 
-  /// Compact badge label: "1D", "14D", "1M", "1Y" — the mono
-  /// number-in-circle badge replaces the old droplet-for-all.
+  /// Compact badge label: "1D", "14D", "1M", "1Y" in a mono
+  /// number-in-circle badge.
   static String _compact(MilestoneDefinition def) {
     if (def.days > 0) return '${def.days}D';
     if (def.months % 12 == 0) return '${def.months ~/ 12}Y';
@@ -139,10 +139,10 @@ class MilestoneCard extends StatelessWidget {
     'Dec',
   ];
 
-  /// "Oct 15" — compact English date for the milestone rows.
+  /// Format "MMM d": compact English date for the milestone rows.
   static String _shortDate(DateTime d) => '${_months[d.month - 1]} ${d.day}';
 
-  /// "in 3 d" / "in 5 h" / "in 12 m" (mockup format).
+  /// "in 3 d" / "in 5 h" / "in 12 m".
   static String _remaining(Duration r) {
     if (r.inDays >= 1) return 'in ${r.inDays} d';
     if (r.inHours >= 1) return 'in ${r.inHours} h';

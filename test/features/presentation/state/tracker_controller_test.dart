@@ -1,4 +1,4 @@
-// FILE (NUOVO): test/features/presentation/state/tracker_controller_test.dart
+// Tests for TrackerController.
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,9 +12,9 @@ void main() {
   final DateTime oct10 = DateTime(2026, 10, 10);
   final DateTime oct20 = DateTime(2026, 10, 20);
 
-  /// Two closed teeth ([Oct 5 -> Oct 10] and [Oct 10 -> Oct 20])
-  /// plus a live streak from Oct 20: the delete step only ever
-  /// touches the teeth, never the live start.
+  /// Two closed runs ([oct5 -> oct10] and [oct10 -> oct20]) plus a
+  /// live streak from oct20: deleteRun only touches the closed
+  /// runs, never the live start.
   TrackerController controllerWithHistory() {
     return TrackerController(
       initial: AppState(
@@ -95,7 +95,7 @@ void main() {
     });
   });
 
-  group('moveTracker (drag reorder step)', () {
+  group('moveTracker (drag reorder)', () {
     TrackerController threeTrackers() {
       return TrackerController(
         initial: AppState(

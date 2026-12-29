@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import 'streak_run.dart';
 
-/// The 16 fixed timer glyphs of the v1 set (line-art, suite style).
-/// Fixed by design decision: no custom icons in v1.
+/// The 16 fixed timer glyphs (line-art). Custom icons are not
+/// supported.
 enum TimerGlyphId {
   droplet,
   flame,
@@ -24,7 +24,7 @@ enum TimerGlyphId {
 }
 
 /// The 8 hero card scenes. Every timer always has one (no "None"
-/// option in v1); each scene has a dark (night) and light (day)
+/// option); each scene has a dark (night) and light (day)
 /// variant picked automatically by the theme.
 enum HeroScene { peaks, ocean, forest, city, desert, lake, snow, canyon, moon }
 
@@ -62,16 +62,16 @@ class Tracker {
   /// MilestoneEngine ignores them here by design.
   final Set<String> disabledMilestones;
 
-  /// Milestone ids already celebrated for this timer (celebration
-  /// step). "Celebrated" = already shown in the celebration sheet;
+  /// Milestone ids already celebrated for this timer.
+  /// "Celebrated" = already shown in the celebration sheet;
   /// the controller recomputes the set when the streak start changes
   /// and when the queue marks a card.
   final Set<String> celebratedMilestones;
 
-  /// Closed streaks of this timer, chronological (history step).
+  /// Closed streaks of this timer, chronological.
   /// The CURRENT streak is never here: it is the live [startAt];
-  /// when it closes, it lands here. Records saved before the
-  /// history step load with an empty list.
+  /// when it closes, it lands here. Older records without the key
+  /// load with an empty list.
   final List<StreakRun> history;
 
   /// Sentinels so [copyWith] can set [name] and [glyph] back to

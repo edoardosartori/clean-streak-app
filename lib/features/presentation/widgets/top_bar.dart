@@ -9,7 +9,7 @@ import '../state/tracker_controller.dart';
 import 'dashed_border.dart';
 import 'timer_glyph.dart';
 
-/// Top bar of the home, on TWO rows (UI step, December 2026):
+/// Top bar of the home, on TWO rows:
 /// the first row carries the notification bell, the cloud chip and
 /// the theme toggle (right-aligned), the timer tabs live on their
 /// own row below — with the whole strip width for themselves, the
@@ -22,8 +22,8 @@ import 'timer_glyph.dart';
 /// chip follows the finger horizontally while the other chips
 /// slide aside live; dropping it reorders the tabs (the order
 /// persists in Hive and travels in the Drive backup). A
-/// long-press WITHOUT moving opens the editor for that tracker
-/// (the old entry point). The "+" tab is never draggable.
+/// long-press WITHOUT moving opens the editor for that tracker.
+/// The "+" tab is never draggable.
 ///
 /// When the selection changes (also from the swipe below) the
 /// strip auto-scrolls to keep the selected tab in view.
@@ -43,7 +43,7 @@ class TopBar extends StatefulWidget {
 
   final TrackerController controller;
 
-  /// Theme state owned by main.dart (pw-generator pattern).
+  /// Theme state owned by main.dart.
   final bool? isDarkMode;
   final VoidCallback? onToggleTheme;
 
@@ -53,8 +53,8 @@ class TopBar extends StatefulWidget {
   /// Long-press without moving on a timer tab: edit that tracker.
   final ValueChanged<Tracker>? onEditTimer;
 
-  /// Tap on the bell chip: open the notifications sheet (December
-  /// 2026). Null = the chip is not shown.
+  /// Tap on the bell chip: open the notifications sheet.
+  /// Null = the chip is not shown.
   final VoidCallback? onNotificationsTap;
 
   /// True when both the daily reminder and the timer notifications
@@ -79,7 +79,7 @@ class _TopBarState extends State<TopBar> {
   /// selection change the strip scrolls to keep it in view.
   final GlobalKey _selectedChipKey = GlobalKey(debugLabel: 'selected-tab');
 
-  /// One key per tab slot (drag reorder step): the chip sizes are
+  /// One key per tab slot (drag reorder): the chip sizes are
   /// read once when a chip is picked up, so the swap thresholds
   /// match the real chip widths (the tabs are not equal).
   final List<GlobalKey> _chipKeys = <GlobalKey>[];
@@ -88,7 +88,7 @@ class _TopBarState extends State<TopBar> {
   /// started, [_dragSlot] the slot the chip currently sits in (it
   /// swaps live while the finger crosses the other chips).
   ///
-  /// CRITICAL (lesson learned on the device): the widget shape at
+  /// CRITICAL: the widget shape at
   /// every slot stays IDENTICAL during the drag. Reparenting the
   /// pressed chip (e.g. into an overlay) destroys the element
   /// that owns the active long-press gesture: no move events, no
@@ -495,7 +495,7 @@ class _TabChip extends StatelessWidget {
   }
 }
 
-/// The "+" tab: dashed outline, opens the editor (mockup v0.3.4).
+/// The "+" tab: dashed outline, opens the editor.
 class _AddChip extends StatelessWidget {
   const _AddChip({required this.color, this.onTap});
 
@@ -524,7 +524,7 @@ class _AddChip extends StatelessWidget {
   }
 }
 
-/// The bell chip (December 2026): opens the notifications sheet.
+/// The bell chip: opens the notifications sheet.
 /// Outline glyph, like the cloud chip. When both the daily
 /// reminder and the timer notifications are off it shows the
 /// crossed-out bell in the secondary color, so the state reads
@@ -602,7 +602,7 @@ class _BackupChip extends StatelessWidget {
   }
 }
 
-/// Theme toggle, outline icons, SWAPPED (December 2026): the
+/// Theme toggle, outline icons: the
 /// button always shows the theme it switches TO — the sun while
 /// the dark theme is on, the moon while the light theme is on
 /// (the common convention). Outline glyphs, like the cloud chip.

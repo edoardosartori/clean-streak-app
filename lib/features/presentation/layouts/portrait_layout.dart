@@ -41,8 +41,8 @@ class PortraitLayout extends StatefulWidget {
     this.notificationSettings,
   });
 
-  /// Theme state is owned by main.dart (same pattern as
-  /// pw-generator). Null = the toggle is simply not shown.
+  /// Theme state is owned by main.dart. Null = the toggle is
+  /// simply not shown.
   final bool? isDarkMode;
   final VoidCallback? onToggleTheme;
 
@@ -64,7 +64,7 @@ class PortraitLayout extends StatefulWidget {
   /// Online backup. Null = no cloud chip in the top bar.
   final TrackerBackupService? backup;
 
-  /// Notification settings (December 2026): the master switch for
+  /// Notification settings: the master switch for
   /// the timer notifications and the generic daily reminder.
   /// Null = no bell chip and both stay at their defaults.
   final NotificationSettings? notificationSettings;
@@ -83,7 +83,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
   /// select/reset/editor/celebration marking.
   Timer? _ticker;
 
-  /// "Backup saved" toast (step 5): the automatic mirror is
+  /// "Backup saved" toast: the automatic mirror is
   /// silent, the manual one confirms with a toast.
   Timer? _toastTimer;
   String? _toastText;
@@ -123,7 +123,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
     // The cloud chip follows the sign-in state (silent restore at
     // boot included).
     widget.backup?.addListener(_onBackupChanged);
-    // Notification settings (December 2026): every change from the
+    // Notification settings: every change from the
     // notifications sheet lands here — the master switch goes to
     // the controller (empty plan = the sweep cancels everything),
     // the daily reminder to the scheduler. Boot re-application:
@@ -186,8 +186,8 @@ class _PortraitLayoutState extends State<PortraitLayout> {
         widget.notificationSettings!.timerEnabled;
     _applyDailyReminder();
     // When something is being enabled, make sure the permission
-    // is really there: a revoke in the system settings (MIUI
-    // auto-revokes for "unused" apps) must be recoverable. The
+    // is really there: an external revoke in the system settings
+    // must be recoverable. The
     // scheduler asks only when the permission is actually
     // missing — a no-op when granted.
     if (widget.notificationSettings!.timerEnabled ||
@@ -286,7 +286,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
     }
   }
 
-  /// Saved-steps list of one timer (manage history step): every
+  /// Saved-steps list of one timer: every
   /// closed run with a delete action. The tracker reference is
   /// read live by the dialog, so a deleted run disappears right
   /// away from the list.
@@ -298,7 +298,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
     );
   }
 
-  /// Cloud chip tap -> backup sheet (step 5).
+  /// Cloud chip tap -> backup sheet.
   Future<void> _openBackupSheet() async {
     final TrackerBackupService? backup = widget.backup;
     if (backup == null) {
@@ -312,7 +312,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
     );
   }
 
-  /// Bell chip tap -> notifications sheet (December 2026). The
+  /// Bell chip tap -> notifications sheet. The
   /// scheduler is handed over so the sheet can read the live
   /// permission state for its check row.
   Future<void> _openNotificationsSheet() async {
@@ -328,10 +328,8 @@ class _PortraitLayoutState extends State<PortraitLayout> {
     );
   }
 
-  /// "Backup saved" confirmation of a manual backup (approved
-  /// mockup): a toast at the center of the home, auto-dismissed.
-  /// December 2026 UI step: centered, bigger, with a colored
-  /// (success) border — the old bottom bar blended into the page.
+  /// "Backup saved" confirmation of a manual backup: a centered
+  /// toast, auto-dismissed, with a colored (success) border.
   void _showBackupToast() {
     _toastTimer?.cancel();
     setState(() {
@@ -470,12 +468,11 @@ class _PortraitLayoutState extends State<PortraitLayout> {
   }
 }
 
-/// Centered toast (December 2026 UI step): FusionDialog surface
+/// Centered toast: FusionDialog surface
 /// recipe (surface + border in dark, soft shadow in light), a
-/// COLORED success border so it never blends into the page,
+/// colored success border so it never blends into the page,
 /// success check, the "Backup saved" title with the backup date
-/// right below it, slightly smaller, in JetBrains Mono.
-/// Bigger than the old bottom bar: 16 px text, 22 px icon.
+/// below it in JetBrains Mono. 16 px text, 22 px icon.
 class _BackupToast extends StatelessWidget {
   const _BackupToast({required this.text, required this.at});
 
@@ -562,7 +559,7 @@ class _BackupToast extends StatelessWidget {
     'Dec',
   ];
 
-  /// "Oct 28, 2026 · 14:32" — the editor / celebration format.
+  /// Format "MMM d, yyyy · HH:mm" (same as editor and celebrations).
   static String _formatToastDate(DateTime d) =>
       '${_months[d.month - 1]} ${d.day}, ${d.year} · '
       '${_twoDigits(d.hour)}:${_twoDigits(d.minute)}';

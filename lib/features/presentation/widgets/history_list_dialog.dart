@@ -10,8 +10,8 @@ import '../../domain/history_stats.dart';
 import '../../models/streak_run.dart';
 import '../../models/tracker.dart';
 
-/// Fusion-styled list of every saved step of a timer (history
-/// manage step): one row per closed run with its dates, its
+/// Fusion-styled list of every saved step of a timer: one row
+/// per closed run with its dates, its
 /// length and a delete action. The CURRENT streak never appears
 /// here: it is not a run (it is the live startAt).
 ///
@@ -74,7 +74,7 @@ const List<String> _months = <String>[
   'Dec',
 ];
 
-/// "Oct 5, 2026" — the range format of the saved-steps rows.
+/// Format "MMM d, yyyy" of the saved-steps rows.
 String _shortDate(DateTime at) =>
     '${_months[at.month - 1]} ${at.day}, ${at.year}';
 
@@ -278,7 +278,7 @@ class _HistoryListViewState extends State<_HistoryListView> {
 }
 
 /// One saved step: the date range in JetBrains Mono, the length
-/// in days and the 44x44 delete button (suite touch target).
+/// in days and the 44x44 delete button.
 class _RunRow extends StatelessWidget {
   const _RunRow({
     required this.run,
