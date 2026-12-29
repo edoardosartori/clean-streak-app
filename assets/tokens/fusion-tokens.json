@@ -22,9 +22,9 @@
       "warmWhite": { "$value": "#FFF6E0" },
       "slate": {
         "950": { "$value": "#0D0F12" },
-        "900": { "$value": "#151A20" },
-        "850": { "$value": "#1C232B" },
-        "700": { "$value": "#2A333D" },
+        "900": { "$value": "#222B35" },
+        "850": { "$value": "#2D3844" },
+        "700": { "$value": "#4B5764" },
         "400": { "$value": "#8B96A3" },
         "100": { "$value": "#E8ECF1" }
       },
@@ -387,7 +387,7 @@
       "LandscapeLayout": "lib/features/password_generator/presentation/layouts/landscape_layout.dart — two columns (password and actions / options card), per-column scroll, maxWidth 900"
     },
     "clean-streak-app": {
-      "StreakHeroCard": "lib/features/presentation/widgets/streak_hero_card.dart — hero card with 8-scene backdrop, calendar counter (Y/M/D + h/m/s), milestone block; Step 8: 3D flip (component.flip) with the streak history on the back",
+      "StreakHeroCard": "lib/features/presentation/widgets/streak_hero_card.dart — hero card with 8-scene backdrop, calendar counter (Y/M/D + h/m/s), milestone block; 3D flip (component.flip) with the streak history on the back",
       "StreakHistoryChart": "lib/features/presentation/widgets/history_chart.dart — sawtooth line chart (component.historyChart) fed by computeHistorySeries",
       "ScenePainter": "lib/features/presentation/widgets/scene_painter.dart — the 8 scenes drawn from scene.* and primitive.color.* tokens (no baked bitmaps)",
       "MilestoneCard": "lib/features/presentation/widgets/milestone_card.dart — upcoming milestones card (badge, label, mono trailing)",
@@ -397,9 +397,9 @@
   "scene": {
     "peaks": {
       "dark": {
-        "skyTop": { "$value": "#0D0F12" },
-        "skyMid": { "$value": "#1C232B" },
-        "skyBottom": { "$value": "#2F5BD6" }
+        "skyTop": { "$value": "#141924" },
+        "skyMid": { "$value": "#2E3A47" },
+        "skyBottom": { "$value": "#3D6BE8" }
       },
       "light": {
         "skyTop": { "$value": "#2F5BD6" },
@@ -409,9 +409,9 @@
     },
     "ocean": {
       "dark": {
-        "skyTop": { "$value": "#0D0F12" },
-        "skyMid": { "$value": "#0A4A56" },
-        "skyBottom": { "$value": "#007C91" }
+        "skyTop": { "$value": "#141924" },
+        "skyMid": { "$value": "#0C5663" },
+        "skyBottom": { "$value": "#0E8FA6" }
       },
       "light": {
         "skyTop": { "$value": "#5B8CFF" },
@@ -421,9 +421,9 @@
     },
     "forest": {
       "dark": {
-        "skyTop": { "$value": "#0D0F12" },
-        "skyMid": { "$value": "#063F38" },
-        "skyBottom": { "$value": "#0B7F72" }
+        "skyTop": { "$value": "#141924" },
+        "skyMid": { "$value": "#0A4A42" },
+        "skyBottom": { "$value": "#109485" }
       },
       "light": {
         "skyTop": { "$value": "#D6F4F8" },
@@ -433,9 +433,9 @@
     },
     "city": {
       "dark": {
-        "skyTop": { "$value": "#07070F" },
-        "skyMid": { "$value": "#171B26" },
-        "skyBottom": { "$value": "#2A333D" }
+        "skyTop": { "$value": "#12151C" },
+        "skyMid": { "$value": "#212631" },
+        "skyBottom": { "$value": "#3A4553" }
       },
       "light": {
         "skyTop": { "$value": "#8B96A3" },
@@ -445,9 +445,9 @@
     },
     "desert": {
       "dark": {
-        "skyTop": { "$value": "#0D0F12" },
-        "skyMid": { "$value": "#5A3105" },
-        "skyBottom": { "$value": "#A35405" }
+        "skyTop": { "$value": "#141924" },
+        "skyMid": { "$value": "#683A08" },
+        "skyBottom": { "$value": "#B36308" }
       },
       "light": {
         "skyTop": { "$value": "#5B8CFF" },
@@ -457,9 +457,9 @@
     },
     "lake": {
       "dark": {
-        "skyTop": { "$value": "#07070F" },
-        "skyMid": { "$value": "#12161C" },
-        "skyBottom": { "$value": "#1C232B" }
+        "skyTop": { "$value": "#12151C" },
+        "skyMid": { "$value": "#1A2029" },
+        "skyBottom": { "$value": "#262F3A" }
       },
       "light": {
         "skyTop": { "$value": "#5B8CFF" },
@@ -469,9 +469,9 @@
     },
     "snow": {
       "dark": {
-        "skyTop": { "$value": "#07070F" },
-        "skyMid": { "$value": "#1A2230" },
-        "skyBottom": { "$value": "#2A333D" }
+        "skyTop": { "$value": "#12151C" },
+        "skyMid": { "$value": "#232E3E" },
+        "skyBottom": { "$value": "#3A4553" }
       },
       "light": {
         "skyTop": { "$value": "#8B96A3" },
@@ -481,9 +481,9 @@
     },
     "aurora": {
       "dark": {
-        "skyTop": { "$value": "#07070F" },
-        "skyMid": { "$value": "#0C1524" },
-        "skyBottom": { "$value": "#0D0F12" }
+        "skyTop": { "$value": "#12151C" },
+        "skyMid": { "$value": "#121B2C" },
+        "skyBottom": { "$value": "#161B24" }
       },
       "light": {
         "skyTop": { "$value": "#F4F6F9" },

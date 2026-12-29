@@ -197,7 +197,9 @@ class _StreakHeroCardState extends State<StreakHeroCard>
             brightness: theme.brightness,
           ),
         ),
-        // Dark scrim over the scene: stronger in dark (mockup).
+        // Dark scrim over the scene. Dark values lightened in the
+        // December 2026 theme revision: the lighter dark surfaces
+        // provide the card separation now.
         Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -205,8 +207,8 @@ class _StreakHeroCardState extends State<StreakHeroCard>
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withValues(alpha: isDark ? 0.40 : 0.30),
-                  Colors.black.withValues(alpha: isDark ? 0.76 : 0.60),
+                  Colors.black.withValues(alpha: isDark ? 0.26 : 0.30),
+                  Colors.black.withValues(alpha: isDark ? 0.58 : 0.60),
                 ],
               ),
             ),
@@ -407,6 +409,20 @@ class _StreakHeroCardState extends State<StreakHeroCard>
             ),
           ),
         ),
+        // Dark theme only (December 2026 theme revision): a 1px
+        // border lifts the hero scene off the now-lighter dark
+        // background. Light keeps the soft shadow only.
+        if (isDark)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: ext.border),
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
