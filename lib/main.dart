@@ -38,7 +38,7 @@ Future<void> main() async {
   final FusionTokens tokens = await TokenLoader.load();
   final SharedPreferences preferences = await SharedPreferences.getInstance();
 
-  // Step 4: local persistence (Hive CE). The box is opened and
+  // local persistence (Hive CE). The box is opened and
   // loaded before the first frame: the boot shows exactly what
   // was saved, no seed, no flash of empty content.
   await Hive.initFlutter();
@@ -50,14 +50,6 @@ Future<void> main() async {
   );
   final List<Tracker> savedTrackers = await repository.loadTrackers();
 
-  // Step 4d: system milestone notifications. The plugin (timezone
-  // database, local location) is initialized before the first
-  // frame; if anything fails the app falls back to the noop
-  // scheduler and everything else keeps working. The failure is
-  // LOGGED (December 2026 lesson): the release build once
-  // stripped the notification icon drawable and every release
-  // silently ran on the noop scheduler — exactly like
-  // "notifications never work", with no error anywhere.
   MilestoneScheduler scheduler;
   try {
     scheduler = await FlutterMilestoneScheduler.create();
@@ -67,14 +59,13 @@ Future<void> main() async {
   }
   final String? launchTrackerId = await scheduler.launchTrackerId();
 
-  // Notification settings (December 2026): the generic daily
+  // Notification settings: the generic daily
   // reminder and the timer notifications master switch, both
   // persisted here (app-level, not per-tracker data).
   final NotificationSettings notificationSettings =
       await NotificationSettings.load(preferences);
 
-  // Step 5: online backup (Google Drive, App Data folder). The
-  // service restores a previous sign-in silently; if anything
+  // online backup: service restores a previous sign-in silently; if anything
   // fails the app falls back to the noop service: the cloud chip
   // shows the not-connected sheet and nothing else changes.
   TrackerBackupService backup;
@@ -119,18 +110,18 @@ class App extends StatefulWidget {
   final TrackerRepository repository;
   final List<Tracker> initialTrackers;
 
-  /// Step 4d: system milestone notifications.
+  /// system milestone notifications
   final MilestoneScheduler scheduler;
 
   /// The card tapped in the notification that cold-started the
   /// app (null on a normal launch).
   final String? initialSelectedTrackerId;
 
-  /// Step 5: online backup (Google Drive, App Data folder).
+  /// online backup (Google Drive, App Data folder).
   final TrackerBackupService backup;
 
-  /// Notification settings (December 2026): daily reminder + the
-  /// master switch for the timer notifications.
+  /// Notification settings: the generic daily
+  /// reminder and the timer notifications master switch.
   final NotificationSettings notificationSettings;
 
   @override

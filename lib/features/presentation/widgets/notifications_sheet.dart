@@ -9,15 +9,15 @@ import '../../data/notifications/milestone_scheduler.dart';
 import '../state/notification_settings.dart';
 import 'fusion_switch.dart';
 
-/// Notifications sheet (December 2026): the generic daily
+/// Notifications sheet: the generic daily
 /// reminder, the master switch for the milestone notifications
-/// of every timer, and the live permission check (the quiet-day
-/// diagnostics recipe). Opened from the bell chip in the top bar,
+/// of every timer, and the live permission check.
+/// Opened from the bell chip in the top bar,
 /// on the Fusion sheet recipe of the backup sheet (backdrop blur
 /// + scrim + surface card + Material, so no debug text
 /// underline).
 ///
-/// DRAFT, not live (user request): the switches and the time row
+/// DRAFT, not live: the switches and the time row
 /// edit LOCAL dialog state; the shared [NotificationSettings] is
 /// touched only by the Save button ([NotificationSettings.apply],
 /// one single notification for the portrait listener). Cancel and
@@ -55,8 +55,7 @@ class _NotificationsSheetDialog extends StatefulWidget {
 
 /// Draft owner: every control writes here, nothing reaches the
 /// scheduler or the SharedPreferences until _save.
-class _NotificationsSheetDialogState
-    extends State<_NotificationsSheetDialog> {
+class _NotificationsSheetDialogState extends State<_NotificationsSheetDialog> {
   late bool _timerEnabled;
   late bool _dailyEnabled;
   late int _dailyHour;
@@ -184,9 +183,7 @@ class _NotificationsSheet extends StatelessWidget {
     final bool isDark = theme.brightness == Brightness.dark;
 
     final Color secondary = tokens.color(
-      isDark
-          ? 'semantic.dark.textSecondary'
-          : 'semantic.light.textSecondary',
+      isDark ? 'semantic.dark.textSecondary' : 'semantic.light.textSecondary',
     );
 
     // Material so the texts inherit the theme's DefaultTextStyle:
@@ -371,9 +368,7 @@ class _PermissionSectionState extends State<_PermissionSection>
     final bool isOn = granted;
 
     final Color secondary = tokens.color(
-      isDark
-          ? 'semantic.dark.textSecondary'
-          : 'semantic.light.textSecondary',
+      isDark ? 'semantic.dark.textSecondary' : 'semantic.light.textSecondary',
     );
     final Color statusColor = isOn ? ext.success : ext.danger;
 

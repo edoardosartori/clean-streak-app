@@ -28,13 +28,13 @@ class MainPage extends StatelessWidget {
   final bool? isDarkMode;
   final VoidCallback? onToggleTheme;
 
-  /// Step 4: local persistence handed down from main.dart. Only
+  /// local persistence handed down from main.dart. Only
   /// the portrait layout uses it — landscape stays dead code
   /// under the portrait lock, unchanged by design.
   final TrackerRepository? repository;
   final List<Tracker> initialTrackers;
 
-  /// Step 4d: system milestone notifications, handed down from
+  /// system milestone notifications, handed down from
   /// main.dart.
   final MilestoneScheduler? scheduler;
 
@@ -42,10 +42,11 @@ class MainPage extends StatelessWidget {
   /// milestone notification (cold start).
   final String? initialSelectedTrackerId;
 
-  /// Step 5: online backup, handed down from main.dart.
+  /// online backup, handed down from main.dart.
   final TrackerBackupService? backup;
 
-  /// Notification settings (December 2026): daily reminder + the
+  /// Notification settings: the generic daily
+  /// reminder and the timer notifications master switch.
   /// master switch for the timer notifications.
   final NotificationSettings? notificationSettings;
 

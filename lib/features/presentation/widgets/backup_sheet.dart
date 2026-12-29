@@ -32,7 +32,7 @@ String _formatBackupDate(DateTime d) =>
 
 String _twoDigits(int n) => n < 10 ? '0$n' : '$n';
 
-/// Backup sheet (step 5): Google Drive backup state and actions,
+/// Backup sheet: Google Drive backup state and actions,
 /// opened from the cloud chip in the top bar.
 ///
 /// Two states, as in the approved mockup:
@@ -175,8 +175,7 @@ class _BackupSheet extends StatefulWidget {
 /// the spinner up for the whole manual action. The service never
 /// marks the upload itself busy, so before this flag a slow
 /// network made the sheet look dead between the tap and the
-/// close (user report, December 2026) — the same fix quiet-day
-/// shipped first.
+/// close
 class _BackupSheetState extends State<_BackupSheet> {
   bool _working = false;
 
@@ -668,8 +667,7 @@ class _ErrorDialog extends StatelessWidget {
                           style: TextButton.styleFrom(
                             foregroundColor: secondary,
                             minimumSize: const Size.fromHeight(36),
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 4),
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
                           ),
                           child: const Text(
                             'Show error details',

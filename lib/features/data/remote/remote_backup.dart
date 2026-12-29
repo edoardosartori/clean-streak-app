@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../models/tracker.dart';
 
-/// Online backup boundary (step 5): a whole-snapshot backup of
+/// Online backup boundary: a whole-snapshot backup of
 /// the trackers in the user's private Google Drive App Data
 /// folder. Not a sync: the last write wins and the restore is a
 /// full local replacement.

@@ -8,7 +8,7 @@ import '../../../core/theme/fusion_tokens_scope.dart';
 ///
 /// The component.switch dimensions are raw tokens (hardcoded
 /// per suite practice); the switch colors come from the semantic
-/// tokens via FusionTokens. Same recipe as quiet-day.
+/// tokens via FusionTokens.
 ///
 /// The tap area is 48x44: the suite rule forbids targets under
 /// 44 dp, so the switch pads vertically without changing size.

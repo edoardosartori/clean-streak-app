@@ -61,7 +61,7 @@ class TopBar extends StatefulWidget {
   /// are off: the bell shows its "off" glyph.
   final bool notificationsAllOff;
 
-  /// Tap on the cloud chip: open the backup sheet (step 5).
+  /// Tap on the cloud chip: open the backup sheet.
   /// Null = the chip is not shown (no backup service wired).
   final VoidCallback? onBackupTap;
 
@@ -568,7 +568,7 @@ class _NotificationsChip extends StatelessWidget {
   }
 }
 
-/// The cloud chip (step 5): opens the backup sheet. Same chip
+/// The cloud chip: opens the backup sheet. Same chip
 /// style as the theme toggle; the active color (stateActive,
 /// as the selected tabs) marks the signed-in state; when signed in the glyph is filled (cloud_rounded)
 class _BackupChip extends StatelessWidget {

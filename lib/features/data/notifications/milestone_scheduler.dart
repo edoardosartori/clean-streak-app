@@ -1,6 +1,6 @@
 import '../../domain/milestone_notification_planner.dart';
 
-/// System milestone notifications (Step 4d) and the generic daily
+/// System milestone notifications and the generic daily
 /// reminder (December 2026 notifications step).
 ///
 /// The controller mirrors every data mutation to the scheduler

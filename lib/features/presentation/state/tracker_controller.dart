@@ -18,13 +18,13 @@ import 'app_state.dart';
 /// changes only when the data changes (tab selection, reset,
 /// editor, add/delete, celebration marks).
 ///
-/// Persistence (step 4): when a [TrackerRepository] is injected,
+/// Persistence: when a [TrackerRepository] is injected,
 /// every data mutation is mirrored to it, fire-and-forget (Hive
 /// writes are readable immediately; the future only covers the
 /// disk flush). The tab selection is NOT persisted (confirmed
 /// decision: the app always restarts on the first tab).
 ///
-/// System notifications (step 4d): same mirror pattern. Every
+/// System notifications: same mirror pattern. Every
 /// mutation (and the construction itself) re-applies the full
 /// notification plan: deterministic ids make it idempotent, stale
 /// pending notifications are cancelled, milestones that fired
@@ -37,13 +37,13 @@ import 'app_state.dart';
 /// NOT owned here: the portrait layout drives it on the scheduler
 /// directly from the notification settings.
 ///
-/// Online backup (step 5): same mirror pattern once more. Every
+/// Online backup: same mirror pattern once more. Every
 /// mutation (and the construction) uploads the full snapshot to
 /// Drive, fire-and-forget: pushSnapshot never throws and queues
 /// the uploads. Until the user signed in manually the wired
 /// service is a Noop, so nothing happens.
 ///
-/// History (step 8): the streak start moving closes and corrects
+/// History: the streak start moving closes and corrects
 /// the history through the pure domain helper correctedHistory
 /// (the user rules live there, tested in history_stats_test): a
 /// forward move closes the old streak into a run ending at the
@@ -214,8 +214,7 @@ class TrackerController extends ValueNotifier<AppState> {
     if (target == from) {
       return;
     }
-    final int selectedIndex =
-        value.selectedIndex.clamp(0, trackers.length - 1);
+    final int selectedIndex = value.selectedIndex.clamp(0, trackers.length - 1);
     final String selectedId = trackers[selectedIndex].id;
     final Tracker moved = trackers.removeAt(from);
     trackers.insert(target, moved);
@@ -264,7 +263,7 @@ class TrackerController extends ValueNotifier<AppState> {
     _pushBackup();
   }
 
-  /// Full local replacement from a Drive restore (step 5). The
+  /// Full local replacement from a Drive restore. The
   /// restored list becomes the state, the ids that disappeared
   /// are deleted from Hive, everything else is saved, and both
   /// the notification plan and the snapshot are mirrored back
@@ -348,7 +347,7 @@ class TrackerController extends ValueNotifier<AppState> {
     unawaited(scheduler.apply(plan));
   }
 
-  /// Online backup mirror (step 5): fire-and-forget, the service
+  /// Online backup mirror: fire-and-forget, the service
   /// queues and swallows the errors.
   void _pushBackup() {
     final TrackerBackupService? backup = _backup;

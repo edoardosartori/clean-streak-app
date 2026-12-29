@@ -53,7 +53,7 @@ class PortraitLayout extends StatefulWidget {
   /// Trackers loaded at boot, handed down from main.dart.
   final List<Tracker> initialTrackers;
 
-  /// System milestone notifications (step 4d). Null = no
+  /// System milestone notifications. Null = no
   /// notifications, everything else keeps working.
   final MilestoneScheduler? scheduler;
 
@@ -61,7 +61,7 @@ class PortraitLayout extends StatefulWidget {
   /// milestone notification (cold start).
   final String? initialSelectedTrackerId;
 
-  /// Online backup (step 5). Null = no cloud chip in the top bar.
+  /// Online backup. Null = no cloud chip in the top bar.
   final TrackerBackupService? backup;
 
   /// Notification settings (December 2026): the master switch for
@@ -499,8 +499,7 @@ class _BackupToast extends StatelessWidget {
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         // The colored frame: success green in both themes, so
-        // the confirmation reads at a glance on any page. Doubled
-        // at user request (December 2026).
+        // the confirmation reads at a glance on any page.
         border: Border.all(
           color: ext.success.withValues(alpha: isDark ? 0.55 : 0.45),
           width: 3,

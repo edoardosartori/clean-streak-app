@@ -4,7 +4,7 @@ import '../models/tracker.dart';
 ///
 /// The UI never touches storage directly: [TrackerController]
 /// mirrors every data mutation here. `data/local/` holds the Hive
-/// implementation, `data/remote/` the step 5 backup/sync stub.
+/// implementation, `data/remote/` the backup/sync stub.
 abstract interface class TrackerRepository {
   /// All saved trackers in tab order (the explicit order record
   /// written by [reorderTrackers], falling back to the storage

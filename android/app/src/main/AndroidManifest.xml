@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Step 4d: system milestone notifications. The plugin merges
+    <!-- system milestone notifications. The plugin merges
          POST_NOTIFICATIONS and VIBRATE on its own; RECEIVE_BOOT_COMPLETED
          lets its boot receiver re-register the scheduled notifications
          after a reboot, and USE_EXACT_ALARM grants the exact-alarm
@@ -7,7 +7,7 @@
          on Play that permission is reserved for alarm-type apps). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
-    <!-- Step 5: Google Sign-In + Drive REST calls. The debug and
+    <!-- Google Sign-In + Drive REST calls. The debug and
          profile builds get INTERNET from their own manifests; the
          release build needs it here. -->
     <uses-permission android:name="android.permission.INTERNET"/>
