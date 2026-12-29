@@ -248,7 +248,7 @@ class _StreakHeroCardState extends State<StreakHeroCard>
                     ),
                     _HeaderButton(
                       icon: Icons.edit_rounded,
-                      tooltip: 'Edit streak',
+                      tooltip: 'Edit tracker',
                       tileColor: Colors.white.withValues(alpha: 0.14),
                       iconColor: Colors.white.withValues(alpha: 0.92),
                       onTap: widget.onEdit,
@@ -256,7 +256,7 @@ class _StreakHeroCardState extends State<StreakHeroCard>
                     const SizedBox(width: 8),
                     _HeaderButton(
                       icon: Icons.refresh_rounded,
-                      tooltip: 'Reset streak',
+                      tooltip: 'Reset tracker',
                       tileColor: Colors.white.withValues(alpha: 0.14),
                       iconColor: Colors.white.withValues(alpha: 0.92),
                       onTap: widget.onReset,

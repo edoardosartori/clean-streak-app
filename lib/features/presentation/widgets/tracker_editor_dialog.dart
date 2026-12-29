@@ -265,7 +265,7 @@ class _EditorViewState extends State<_EditorView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    widget.isNew ? 'New streak' : 'Edit streak',
+                    widget.isNew ? 'New tracker' : 'Edit tracker',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: tokens.dimension('component.dialog.titleSize'),
