@@ -212,11 +212,12 @@ class _EditorViewState extends State<_EditorView> {
     );
 
     final bool isCompact = MediaQuery.sizeOf(context).shortestSide <= 600;
-    final double maxWidth = tokens.dimension(
-      isCompact
-          ? 'component.dialog.maxWidthCompact'
-          : 'component.dialog.maxWidthRegular',
-    );
+    // The editor is the app's densest dialog (icon and scene
+    // pickers, milestone chips, date pickers), so it is
+    // intentionally WIDER than the shared FusionDialog sizes
+    // (component.dialog.maxWidth*): the section cards need the
+    // horizontal room (user request, December 2026).
+    final double maxWidth = isCompact ? 360.0 : 520.0;
 
     return BackdropFilter(
       filter: ImageFilter.blur(
@@ -274,8 +275,7 @@ class _EditorViewState extends State<_EditorView> {
                     ),
                   ),
                   // The body scrolls if the screen is short. Every
-                  // block sits in its own section card (December
-                  // 2026 UI step, the Quiet Day editor recipe).
+                  // block sits in its own section card
                   Flexible(
                     child: SingleChildScrollView(
                       child: Column(
@@ -294,15 +294,13 @@ class _EditorViewState extends State<_EditorView> {
                                     _IconTile(
                                       id: id,
                                       selected: id == _glyph,
-                                      onTap: () =>
-                                          setState(() => _glyph = id),
+                                      onTap: () => setState(() => _glyph = id),
                                     ),
                                   // "No icon": the timer can live
                                   // without one.
                                   _NoIconTile(
                                     selected: _glyph == null,
-                                    onTap: () =>
-                                        setState(() => _glyph = null),
+                                    onTap: () => setState(() => _glyph = null),
                                   ),
                                 ],
                               ),
@@ -329,8 +327,7 @@ class _EditorViewState extends State<_EditorView> {
                                   isDense: true,
                                   hintStyle: TextStyle(
                                     fontSize: 15,
-                                    color:
-                                        secondary.withValues(alpha: 0.55),
+                                    color: secondary.withValues(alpha: 0.55),
                                   ),
                                   filled: true,
                                   fillColor: ext.surfaceVariant,
@@ -340,8 +337,7 @@ class _EditorViewState extends State<_EditorView> {
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide:
-                                        BorderSide(color: ext.border),
+                                    borderSide: BorderSide(color: ext.border),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -351,8 +347,7 @@ class _EditorViewState extends State<_EditorView> {
                                   ),
                                   counterStyle: TextStyle(
                                     fontSize: 11,
-                                    color:
-                                        secondary.withValues(alpha: 0.55),
+                                    color: secondary.withValues(alpha: 0.55),
                                   ),
                                 ),
                               ),
@@ -366,7 +361,8 @@ class _EditorViewState extends State<_EditorView> {
                                 spacing: 8,
                                 runSpacing: 8,
                                 children: [
-                                  for (final HeroScene scene in HeroScene.values)
+                                  for (final HeroScene scene
+                                      in HeroScene.values)
                                     _SceneThumb(
                                       scene: scene,
                                       brightness: theme.brightness,
@@ -405,7 +401,7 @@ class _EditorViewState extends State<_EditorView> {
                               Padding(
                                 padding: const EdgeInsets.only(top: 8),
                                 child: Text(
-                                  'Default: all on. Half-year milestones '
+                                  'Half-year milestones '
                                   '(1.5 Y, 2 Y, 2.5 Y…) are always on.',
                                   style: TextStyle(
                                     fontSize: 11,
@@ -419,7 +415,8 @@ class _EditorViewState extends State<_EditorView> {
                           const SizedBox(height: 12),
                           _SectionCard(
                             children: [
-                              const _SectionLabel('Relapse on (any date & time)'),
+                              const _SectionLabel(
+                                  'Relapse on (any date & time)'),
                               _DateField(
                                 stamp: _stamp(_startAt),
                                 onTap: _pickRelapseDate,
