@@ -6,7 +6,8 @@ import '../../models/tracker.dart';
 /// format: changing them is a migration. The reader stays
 /// defensive on purpose: a malformed record is skipped instead
 /// of crashing the boot; an unknown glyph name degrades to "no
-/// glyph" instead of dropping the whole tracker. Records saved
+/// glyph" and an unknown scene name falls back to the default
+/// scene, instead of dropping the whole tracker. Records saved
 /// before the celebration step have no 'celebratedMilestones'
 /// key and records saved before the history step have no
 /// 'history' key: they load with an empty set / empty list. The
@@ -37,8 +38,9 @@ Map<String, dynamic> trackerToMap(Tracker tracker) {
 }
 
 /// Decodes one stored record. Returns null when the record is
-/// malformed (missing or invalid id, scene or startAt): the
-/// caller skips it and keeps loading the rest.
+/// malformed (missing id, scene or startAt, or an invalid
+/// startAt): the caller skips it and keeps loading the rest. An
+/// unknown scene name loads with the default scene instead.
 Tracker? trackerFromMap(Map<dynamic, dynamic> map) {
   final dynamic id = map['id'];
   if (id is! String || id.isEmpty) {
@@ -50,9 +52,13 @@ Tracker? trackerFromMap(Map<dynamic, dynamic> map) {
   if (sceneName is! String || startAtValue is! String) {
     return null;
   }
-  final HeroScene? scene = HeroScene.values.asNameMap()[sceneName];
+  // A record saved by an older version can name a scene that
+  // no longer exists: it falls back to the first scene instead
+  // of dropping the whole tracker.
+  final HeroScene scene =
+      HeroScene.values.asNameMap()[sceneName] ?? HeroScene.peaks;
   final DateTime? startAt = DateTime.tryParse(startAtValue);
-  if (scene == null || startAt == null) {
+  if (startAt == null) {
     return null;
   }
 

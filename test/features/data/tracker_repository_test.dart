@@ -94,7 +94,6 @@ void main() {
     await box.put('broken1', <String, dynamic>{'id': 'x'});
     await box.put('broken2', <String, dynamic>{
       'id': 'y',
-      'scene': 'unknown',
       'startAt': '2026-10-20T15:30:00',
     });
 
@@ -171,10 +170,28 @@ void main() {
     });
   });
 
+  test('records with a removed scene fall back to the first scene', () async {
+    final Box<Map> box = await Hive.openBox<Map>(
+      HiveTrackerRepository.boxName,
+    );
+    await box.put('legacy', <String, dynamic>{
+      'id': 't9',
+      'scene': 'aurora',
+      'startAt': '2026-10-20T15:30:00',
+    });
+
+    final HiveTrackerRepository repository =
+        HiveTrackerRepository(box: box);
+
+    final List<Tracker> loaded = await repository.loadTrackers();
+    expect(loaded, hasLength(1));
+    expect(loaded.first.scene, HeroScene.peaks);
+  });
+
   test('codec round-trips a minimal tracker without name or glyph', () {
     final Tracker minimal = Tracker(
       id: 't1',
-      scene: HeroScene.aurora,
+      scene: HeroScene.canyon,
       startAt: DateTime(2026, 1, 2, 3, 4, 5, 678),
     );
 
@@ -184,7 +201,7 @@ void main() {
     expect(decoded!.id, 't1');
     expect(decoded.name, isNull);
     expect(decoded.glyph, isNull);
-    expect(decoded.scene, HeroScene.aurora);
+    expect(decoded.scene, HeroScene.canyon);
     expect(decoded.startAt, DateTime(2026, 1, 2, 3, 4, 5, 678));
     expect(decoded.disabledMilestones, isEmpty);
     expect(decoded.celebratedMilestones, isEmpty);

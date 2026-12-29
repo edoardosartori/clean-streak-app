@@ -19,7 +19,6 @@ class SceneColors {
     required this.slate100,
     required this.paper950,
     required this.paper600,
-    required this.paper150,
     required this.white,
     required this.warmWhite,
     required this.blue500,
@@ -27,7 +26,6 @@ class SceneColors {
     required this.cyan400,
     required this.amber400,
     required this.amber700,
-    required this.green400,
     required this.green700,
   });
 
@@ -42,7 +40,6 @@ class SceneColors {
   final Color slate100;
   final Color paper950;
   final Color paper600;
-  final Color paper150;
   final Color white;
   final Color warmWhite;
   final Color blue500;
@@ -50,7 +47,6 @@ class SceneColors {
   final Color cyan400;
   final Color amber400;
   final Color amber700;
-  final Color green400;
   final Color green700;
 
   @override
@@ -67,7 +63,6 @@ class SceneColors {
       other.slate100 == slate100 &&
       other.paper950 == paper950 &&
       other.paper600 == paper600 &&
-      other.paper150 == paper150 &&
       other.white == white &&
       other.warmWhite == warmWhite &&
       other.blue500 == blue500 &&
@@ -75,7 +70,6 @@ class SceneColors {
       other.cyan400 == cyan400 &&
       other.amber400 == amber400 &&
       other.amber700 == amber700 &&
-      other.green400 == green400 &&
       other.green700 == green700;
 
   @override
@@ -91,7 +85,6 @@ class SceneColors {
         slate100,
         paper950,
         paper600,
-        paper150,
         white,
         warmWhite,
         blue500,
@@ -99,12 +92,11 @@ class SceneColors {
         cyan400,
         amber400,
         amber700,
-        green400,
         green700,
       ]);
 }
 
-/// Paints the 8 hero card scenes, dark and light variants.
+/// Paints the hero card scenes, dark and light variants.
 ///
 /// Same geometry as the v0.3.4 mockups in a 294x340 design space,
 /// stretched onto the available size (the hero card uses the same
@@ -236,10 +228,12 @@ class ScenePainter extends CustomPainter {
     Offset(74, 110),
     Offset(148, 340),
   ]);
+  // The caps sit exactly on the mountain slopes: the cap base
+  // half-widths come from the slope ratios below.
   static final Path _snowBackCap = _poly(const [
-    Offset(54, 148),
+    Offset(62, 148),
     Offset(74, 110),
-    Offset(94, 148),
+    Offset(86, 148),
     Offset(74, 133),
   ]);
   static final Path _snowFront = _poly(const [
@@ -248,27 +242,57 @@ class ScenePainter extends CustomPainter {
     Offset(294, 340),
   ]);
   static final Path _snowFrontCap = _poly(const [
-    Offset(180, 195),
+    Offset(183, 195),
     Offset(200, 155),
     Offset(220, 195),
     Offset(200, 181),
   ]);
 
-  static final Path _auroraRibbon1 = Path()
-    ..moveTo(50, 30)
-    ..cubicTo(70, 100, 70, 170, 60, 240);
-  static final Path _auroraRibbon2 = Path()
-    ..moveTo(110, 24)
-    ..cubicTo(130, 94, 130, 164, 120, 234);
-  static final Path _auroraRibbon3 = Path()
-    ..moveTo(170, 32)
-    ..cubicTo(190, 102, 190, 172, 180, 242);
-  static final Path _auroraGround = _poly(const [
-    Offset(0, 300),
-    Offset(294, 300),
+  static final Path _canyonBack = _poly(const [
+    Offset(0, 240),
+    Offset(30, 240),
+    Offset(44, 190),
+    Offset(78, 190),
+    Offset(92, 240),
+    Offset(120, 240),
+    Offset(138, 160),
+    Offset(176, 160),
+    Offset(190, 240),
+    Offset(230, 240),
+    Offset(248, 206),
+    Offset(278, 206),
+    Offset(294, 240),
     Offset(294, 340),
     Offset(0, 340),
   ]);
+  static final Path _canyonFront = _poly(const [
+    Offset(0, 292),
+    Offset(64, 292),
+    Offset(88, 246),
+    Offset(152, 246),
+    Offset(176, 292),
+    Offset(294, 292),
+    Offset(294, 340),
+    Offset(0, 340),
+  ]);
+  static final Path _moonGround = Path()
+    ..moveTo(0, 268)
+    ..cubicTo(80, 252, 180, 282, 294, 262)
+    ..lineTo(294, 340)
+    ..lineTo(0, 340)
+    ..close();
+  static const List<Offset> _moonStars = [
+    Offset(56, 58),
+    Offset(212, 44),
+    Offset(248, 108),
+    Offset(36, 136),
+    Offset(120, 72),
+  ];
+  static const List<(Offset, double)> _moonCraters = [
+    (Offset(132, 102), 7.0),
+    (Offset(162, 132), 5.0),
+    (Offset(138, 136), 4.0),
+  ];
 
   // ------------------------------------------------------ paint
 
@@ -329,8 +353,11 @@ class ScenePainter extends CustomPainter {
       case HeroScene.snow:
         _snow(canvas);
         break;
-      case HeroScene.aurora:
-        _aurora(canvas);
+      case HeroScene.canyon:
+        _canyon(canvas);
+        break;
+      case HeroScene.moon:
+        _moon(canvas);
         break;
     }
 
@@ -342,8 +369,8 @@ class ScenePainter extends CustomPainter {
   void _peaks(Canvas canvas) {
     if (brightness == Brightness.dark) {
       _circle(canvas, const Offset(178, 56), 11, colors.blue500, alpha: 0.9);
-      _fill(canvas, _peaksBack, colors.ink);
-      _fill(canvas, _peaksFront, colors.slate950);
+      _fill(canvas, _peaksBack, colors.slate850);
+      _fill(canvas, _peaksFront, colors.slate700);
     } else {
       _circle(canvas, const Offset(178, 62), 14, colors.warmWhite);
       _fill(canvas, _peaksBack, colors.paper950);
@@ -406,7 +433,7 @@ class ScenePainter extends CustomPainter {
   void _lake(Canvas canvas) {
     if (brightness == Brightness.dark) {
       _circle(canvas, const Offset(90, 90), 16, colors.slate100, alpha: 0.85);
-      _fill(canvas, _lakeMountain, colors.ink);
+      _fill(canvas, _lakeMountain, colors.slate700);
       _line(canvas, const Offset(0, 208), const Offset(294, 208),
           colors.slate700, 3, 1);
       for (final List<Offset> r in _lakeRipples) {
@@ -439,18 +466,35 @@ class ScenePainter extends CustomPainter {
     }
   }
 
-  void _aurora(Canvas canvas) {
+  void _canyon(Canvas canvas) {
     if (brightness == Brightness.dark) {
-      _stroke(canvas, _auroraRibbon1, colors.cyan400, 14, 0.35);
-      _stroke(canvas, _auroraRibbon2, colors.green400, 14, 0.30);
-      _stroke(canvas, _auroraRibbon3, colors.blue500, 14, 0.35);
-      _fill(canvas, _auroraGround, colors.slate950);
+      _circle(canvas, const Offset(70, 84), 13, colors.warmWhite,
+          alpha: 0.9);
+      _fill(canvas, _canyonBack, colors.slate850);
+      _fill(canvas, _canyonFront, colors.slate700);
     } else {
-      _stroke(canvas, _auroraRibbon1, colors.blue500, 14, 0.20);
-      _stroke(canvas, _auroraRibbon2, colors.cyan400, 14, 0.18);
-      _stroke(canvas, _auroraRibbon3, colors.green400, 14, 0.18);
-      _circle(canvas, const Offset(228, 76), 16, colors.amber400);
-      _fill(canvas, _auroraGround, colors.paper150);
+      _circle(canvas, const Offset(92, 96), 16, colors.amber400);
+      _fill(canvas, _canyonBack, colors.paper950);
+      _fill(canvas, _canyonFront, colors.amber700);
+    }
+  }
+
+  void _moon(Canvas canvas) {
+    if (brightness == Brightness.dark) {
+      for (final Offset star in _moonStars) {
+        _circle(canvas, star, 1.6, colors.slate100, alpha: 0.7);
+      }
+      _circle(canvas, const Offset(147, 118), 46, colors.warmWhite);
+      for (final (Offset center, double radius) in _moonCraters) {
+        _circle(canvas, center, radius, colors.slate850, alpha: 0.22);
+      }
+      _fill(canvas, _moonGround, colors.slate850);
+    } else {
+      _circle(canvas, const Offset(147, 118), 46, colors.white);
+      for (final (Offset center, double radius) in _moonCraters) {
+        _circle(canvas, center, radius, colors.paper600, alpha: 0.25);
+      }
+      _fill(canvas, _moonGround, colors.green700);
     }
   }
 
@@ -470,19 +514,6 @@ class ScenePainter extends CustomPainter {
       center,
       radius,
       Paint()..color = alpha >= 1.0 ? color : color.withValues(alpha: alpha),
-    );
-  }
-
-  void _stroke(
-      Canvas canvas, Path path, Color color, double width, double alpha) {
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color.withValues(alpha: alpha)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
     );
   }
 

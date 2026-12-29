@@ -26,7 +26,7 @@ enum TimerGlyphId {
 /// The 8 hero card scenes. Every timer always has one (no "None"
 /// option in v1); each scene has a dark (night) and light (day)
 /// variant picked automatically by the theme.
-enum HeroScene { peaks, ocean, forest, city, desert, lake, snow, aurora }
+enum HeroScene { peaks, ocean, forest, city, desert, lake, snow, canyon, moon }
 
 /// A habit tracker with its running streak.
 @immutable

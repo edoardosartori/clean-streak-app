@@ -479,16 +479,28 @@
         "skyBottom": { "$value": "#E8ECF1" }
       }
     },
-    "aurora": {
+    "canyon": {
       "dark": {
         "skyTop": { "$value": "#12151C" },
-        "skyMid": { "$value": "#121B2C" },
-        "skyBottom": { "$value": "#161B24" }
+        "skyMid": { "$value": "#3A2A1E" },
+        "skyBottom": { "$value": "#6B4726" }
+      },
+      "light": {
+        "skyTop": { "$value": "#E8ECF1" },
+        "skyMid": { "$value": "#F5B544" },
+        "skyBottom": { "$value": "#E88D5A" }
+      }
+    },
+    "moon": {
+      "dark": {
+        "skyTop": { "$value": "#12151C" },
+        "skyMid": { "$value": "#1A2230" },
+        "skyBottom": { "$value": "#2A333D" }
       },
       "light": {
         "skyTop": { "$value": "#F4F6F9" },
-        "skyMid": { "$value": "#E6EBEF" },
-        "skyBottom": { "$value": "#D6F4F8" }
+        "skyMid": { "$value": "#E1E6EC" },
+        "skyBottom": { "$value": "#C4CBD6" }
       }
     }
   }
